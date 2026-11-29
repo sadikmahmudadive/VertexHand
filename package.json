@@ -4,15 +4,15 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "next dev -p 5181",
+    "build": "next build",
+    "start": "next start -p 5181"
   },
   "dependencies": {
     "lenis": "^1.3.27",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.170.0"
-  },
-  "devDependencies": {
-    "vite": "^6.0.0"
   }
 }

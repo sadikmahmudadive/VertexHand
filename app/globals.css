@@ -152,13 +152,13 @@ main, .foot { position: relative; z-index: 3; }
 .lede { margin-top: 22px; max-width: 52ch; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.65; color: var(--muted); }
 .center .lede { margin-left: auto; margin-right: auto; }
 
-/* one-shot entrance (brand.js adds .in when a block enters the viewport) */
+/* one-shot entrance (components/Reveal.jsx sets data-in when a block enters the viewport) */
 [data-reveal] {
   opacity: 0; transform: translate3d(0, 34px, 0) scale(0.98);
   transition: opacity 0.85s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms);
   will-change: opacity, transform;
 }
-[data-reveal].in { opacity: 1; transform: none; }
+[data-reveal][data-in] { opacity: 1; transform: none; }
 
 /* feature grid (2 × 2) */
 .feat-grid { margin-top: clamp(50px, 9vh, 100px); display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); }
@@ -334,8 +334,8 @@ body.ready #brandnav { opacity: 1; transform: none; }
 /* headings reveal word by word from a mask (brand.js builds the spans) */
 .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.04em 0.14em; margin: 0 -0.04em -0.14em; }
 .split .w > span { display: inline-block; transform: translateY(112%); transition: transform 1.15s var(--ease) calc(var(--wi, 0) * 55ms); }
-.split.in .w > span { transform: none; }
-.split.done .w { overflow: visible; }
+.split[data-in] .w > span { transform: none; }
+.split[data-done] .w { overflow: visible; }
 
 /* the white content rises over the scene like a sheet */
 #about { border-radius: 44px 44px 0 0; box-shadow: 0 -50px 120px rgba(30, 50, 90, 0.2); }
