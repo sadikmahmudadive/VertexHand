@@ -233,13 +233,13 @@ export function MetaEditor({ data, onChange, onUploadFile, mediaAssets }) {
 export function ThemeEditor({ data, onChange }) {
   const set = (key, val) => onChange({ ...data, [key]: val });
   const palette = [
-    ["bg", "Sky / 3D Diorama Ground (--bg)"],
-    ["accent", "Primary Indigo Accent (--accent)"],
-    ["ink", "Primary Text / Dark Ink (--ink)"],
-    ["muted", "Muted Body Copy (--muted)"],
-    ["paper", "White Section Surface (--paper)"],
-    ["soft", "Soft Tinted Surface (--soft)"],
-    ["gold", "Gold Beam Highlight (--gold)"],
+    ["bg", "Dark Obsidian Canvas (--bg)"],
+    ["paper", "Warm Alabaster Light Canvas (--paper)"],
+    ["accent", "Aerospace Terracotta Accent (--accent)"],
+    ["soft", "Elevated Dark Surface / Dock (--soft)"],
+    ["ink", "Primary Text on Light (--ink)"],
+    ["muted", "Muted Copy on Light (--muted)"],
+    ["gold", "Atmospheric Slate Accent (--gold)"],
   ];
 
   return (

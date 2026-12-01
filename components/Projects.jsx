@@ -7,7 +7,7 @@ import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
 function Visual({ p }) {
   return (
-    <div className="pv" style={{ "--h": p.hue ?? 220 }}>
+    <div className="pv" style={{ "--h": p.hue ?? 20, width: "100%", height: "100%" }}>
       {p.image ? (
         <img src={p.image} alt={p.title} loading="lazy" />
       ) : (
@@ -21,12 +21,9 @@ function Visual({ p }) {
   );
 }
 
-const Tags = ({ stack }) => (
-  <div className="tags">{(stack || []).map((t, i) => <span key={`${t}-${i}`}>{t}</span>)}</div>
-);
-
 export default function Projects({ data = DEFAULT_CONTENT.projects }) {
   const [cat, setCat] = useState("all");
+  const [selectedId, setSelectedId] = useState(null);
   const [openId, setOpenId] = useState(null);
   const dialog = useRef(null);
 
@@ -35,6 +32,8 @@ export default function Projects({ data = DEFAULT_CONTENT.projects }) {
     ? data.categories
     : DEFAULT_CONTENT.projects.categories;
   const cats = rawCats.filter((c) => c.id === "all" || items.some((p) => p.cat === c.id));
+  const filtered = cat === "all" ? items : items.filter((p) => p.cat === cat);
+  const featured = filtered.find((p) => p.id === selectedId) || filtered[0] || null;
   const current = items.find((p) => p.id === openId);
 
   useEffect(() => {
@@ -49,91 +48,172 @@ export default function Projects({ data = DEFAULT_CONTENT.projects }) {
     : DEFAULT_CONTENT.projects.headingLines;
 
   const close = () => dialog.current?.open && dialog.current.close();
-  const onCardKey = (e, id) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenId(id); }
-  };
 
   return (
     <>
-      <section className="sec" id="projects">
-        <div className="wrap">
-          {data?.kicker && <p className="kicker" data-reveal="">{data.kicker}</p>}
-          <SplitHeading lines={lines} />
-          {data?.lede && <p className="lede" data-reveal="">{data.lede}</p>}
-          <div className="proj-filters" id="projFilters" data-reveal="" role="group" aria-label="Filter projects">
-            {cats.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={cat === c.id ? "chip on" : "chip"}
-                aria-pressed={cat === c.id}
-                onClick={() => setCat(c.id)}
-              >
-                {c.label}
-              </button>
-            ))}
+      <section className="proj-dark band-dark" id="projects" data-nav-theme="dark">
+        <div className="container">
+          <div className="proj-top-bar">
+            <div>
+              <div className="kicker">
+                <span className="br">[</span> 4.0 <span className="br">]</span>{" "}
+                {data?.kicker || "Projects"}
+              </div>
+              <SplitHeading lines={lines} className="h2-editorial split" />
+              {data?.lede && <p className="proj-lede" data-reveal="">{data.lede}</p>}
+            </div>
+
+            <div className="proj-filter-bar" role="group" aria-label="Filter projects">
+              {cats.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`proj-filter-btn${cat === c.id ? " on" : ""}`}
+                  aria-pressed={cat === c.id}
+                  onClick={() => {
+                    setCat(c.id);
+                    setSelectedId(null);
+                  }}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="proj-grid" id="projGrid">
-            {items.map((p) => (
+
+          {featured && (
+            <div className="proj-editorial">
+              {/* Left: Featured dark editorial showcase card */}
               <article
-                key={p.id}
-                className="proj"
-                data-reveal=""
-                hidden={cat !== "all" && p.cat !== cat}
+                className="proj-featured"
                 tabIndex={0}
                 role="button"
-                aria-label={`${p.title} — view details`}
-                onClick={() => setOpenId(p.id)}
-                onKeyDown={(e) => onCardKey(e, p.id)}
+                aria-label={`${featured.title} — view project details`}
+                onClick={() => setOpenId(featured.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setOpenId(featured.id);
+                  }
+                }}
               >
-                <Visual p={p} />
-                {p.sample && <span className="sample">Sample</span>}
-                <div className="pbody">
-                  <span className="pcat">{p.catLabel}</span>
-                  <h3>{p.title}</h3>
-                  <p>{p.tagline}</p>
-                  <Tags stack={p.stack} />
-                  <span className="more">{data?.viewMoreLabel || "View project"} <i aria-hidden="true">→</i></span>
+                <div className="proj-featured-media">
+                  <Visual p={featured} />
+                </div>
+                <div className="proj-featured-scrim" aria-hidden="true" />
+                <div className="proj-featured-body">
+                  <div className="proj-meta-row">
+                    <span className="proj-dot" aria-hidden="true" />
+                    <span>{featured.catLabel}</span>
+                    {featured.sample && <span>· SAMPLE</span>}
+                  </div>
+                  <h3>{featured.title}</h3>
+                  <p>{featured.tagline}</p>
+                  <span className="proj-read-more">
+                    {data?.viewMoreLabel || "View project"} →
+                  </span>
                 </div>
               </article>
-            ))}
-          </div>
+
+              {/* Right: Hairline-separated compact stacked feed */}
+              <div className="proj-feed-list" role="list">
+                {filtered.map((p, idx) => {
+                  const isSelected = featured?.id === p.id;
+                  return (
+                    <div
+                      key={p.id}
+                      role="listitem"
+                      tabIndex={0}
+                      className={`proj-feed-row${isSelected ? " selected" : ""}`}
+                      onMouseEnter={() => setSelectedId(p.id)}
+                      onClick={() => setOpenId(p.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setOpenId(p.id);
+                        }
+                      }}
+                    >
+                      <div className="proj-feed-meta">
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                          <span className="proj-dot" aria-hidden="true" />
+                          <span>{String(idx + 1).padStart(2, "0")} · {p.catLabel}</span>
+                        </span>
+                        <span className="proj-feed-tag">
+                          {idx === 0 ? "FEATURED" : p.cat.toUpperCase()}
+                        </span>
+                      </div>
+                      <h4>{p.title}</h4>
+                      <p>{p.tagline}</p>
+                      <div className="proj-feed-foot">
+                        <div className="proj-stack-inline">
+                          {(p.stack || []).slice(0, 4).map((t, ti) => (
+                            <span key={`${t}-${ti}`}>{t}</span>
+                          ))}
+                        </div>
+                        <span style={{ font: "400 10.5px/1 var(--mono)", color: "var(--accent)", letterSpacing: "0.1em" }}>
+                          INSPECT ↗
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* detail popup; clicking the backdrop (the dialog itself) closes it */}
+      {/* Sharp architectural detail modal */}
       <dialog
         id="projModal"
         aria-label="Project details"
         data-lenis-prevent=""
         ref={dialog}
         onClose={() => setOpenId(null)}
-        onClick={(e) => { if (e.target === dialog.current) close(); }}
+        onClick={(e) => {
+          if (e.target === dialog.current) close();
+        }}
       >
         {current && (
           <>
-            <button type="button" className="pclose" aria-label="Close" onClick={close}>×</button>
+            <button type="button" className="pclose" aria-label="Close" onClick={close}>
+              ×
+            </button>
             <div className="pm-grid">
-              <div>
+              <div className="pm-visual">
                 <Visual p={current} />
-                {current.sample && <p className="pm-note">Sample project — shown to illustrate the kind of work we build.</p>}
               </div>
               <div className="pm-body">
-                <span className="pcat">{current.catLabel}</span>
+                <div className="kicker" style={{ marginBottom: 10 }}>
+                  <span className="br">[</span> {current.cat.toUpperCase()} <span className="br">]</span>{" "}
+                  {current.catLabel}
+                </div>
                 <h3>{current.title}</h3>
                 <p className="pm-desc">{current.desc}</p>
                 {Array.isArray(current.highlights) && current.highlights.length > 0 && (
-                  <ul className="checks">
-                    {current.highlights.map((h, i) => <li key={`${h}-${i}`}>{h}</li>)}
+                  <ul className="pm-checks">
+                    {current.highlights.map((h, i) => (
+                      <li key={`${h}-${i}`}>{h}</li>
+                    ))}
                   </ul>
                 )}
-                <Tags stack={current.stack} />
-                <div className="ctas left">
-                  <a className="cta solid" href="#contact" onClick={close}>
+                <div className="pm-tags">
+                  {(current.stack || []).map((t, i) => (
+                    <span key={`${t}-${i}`}>{t}</span>
+                  ))}
+                </div>
+                <div className="pm-ctas">
+                  <a className="btn-sharp accent" href="#contact" onClick={close}>
                     {data?.ctaLabel || "Start a similar project"}
                   </a>
                   {current.url && (
-                    <a className="cta" href={current.url} target="_blank" rel="noopener noreferrer">
+                    <a
+                      className="btn-sharp outline-dark"
+                      href={current.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {data?.liveSiteLabel || "Visit live site ↗"}
                     </a>
                   )}

@@ -1,14 +1,25 @@
+"use client";
+
+import HeroCanvas from "./HeroCanvas";
 import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
-export default function Hero({ data = DEFAULT_CONTENT.hero }) {
+export default function Hero({ data = DEFAULT_CONTENT.hero, theme = DEFAULT_CONTENT.theme }) {
   const lines = Array.isArray(data?.headingLines) && data.headingLines.length
     ? data.headingLines
     : DEFAULT_CONTENT.hero.headingLines;
 
   return (
-    <header id="hero">
+    <header id="hero" data-nav-theme="dark">
       <span id="top" />
-      <div className="hero-copy">
+      <HeroCanvas theme={theme} />
+      {theme?.vignetteEnabled !== false && <div className="hero-vignette" aria-hidden="true" />}
+
+      <div className="hero-hud-top" aria-hidden="true">
+        <span>SYS // VERTEXHAND STUDIO</span>
+        <span>FULL-STACK · MOBILE · ERP · IOT</span>
+      </div>
+
+      <div className="container hero-inner">
         <h1>
           {lines.map((line, i) => (
             <span className="ln" key={i}>
@@ -16,16 +27,22 @@ export default function Hero({ data = DEFAULT_CONTENT.hero }) {
             </span>
           ))}
         </h1>
-        {data?.subtitle && <p>{data.subtitle}</p>}
+
+        <div className="hero-right">
+          {data?.scrollCueText && (
+            <div className="hero-eyebrow">
+              <i aria-hidden="true" />
+              <span>{data.scrollCueText}</span>
+            </div>
+          )}
+          {data?.subtitle && <p>{data.subtitle}</p>}
+          <a className="hero-scroll-link" href={data?.scrollCueHref || "#about"}>
+            Explore systems ↓
+          </a>
+        </div>
       </div>
-      {data?.scrollCueText && (
-        <a className="cue" href={data.scrollCueHref || "#process"}>
-          <span>{data.scrollCueText}</span>
-          <svg viewBox="0 0 120 56" aria-hidden="true">
-            <path d="M2 54 H40 Q58 54 58 36 V22 Q58 4 78 4 H118" />
-          </svg>
-        </a>
-      )}
+
+      <div className="spectral-bar" aria-hidden="true" />
     </header>
   );
 }

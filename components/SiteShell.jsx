@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import SmoothScroll from "@/components/SmoothScroll";
 import Loader from "@/components/Loader";
 import Nav from "@/components/Nav";
-import Scene from "@/components/Scene";
+import SectionDock from "@/components/SectionDock";
 import Hero from "@/components/Hero";
-import Process from "@/components/Process";
 import About from "@/components/About";
+import ResolutionReveal from "@/components/ResolutionReveal";
 import Services from "@/components/Services";
+import Process from "@/components/Process";
 import Projects from "@/components/Projects";
-import Stack from "@/components/Stack";
 import Statement from "@/components/Statement";
+import Stack from "@/components/Stack";
 import Faq from "@/components/Faq";
 import Finale from "@/components/Finale";
 import Footer from "@/components/Footer";
@@ -49,28 +50,44 @@ export default function SiteShell({ initialContent }) {
     }
   }, [content.theme, content.meta?.title]);
 
-  const stepCount = content.process?.visible === false
-    ? 0
-    : content.process?.steps?.length || 0;
-
   return (
     <>
       <SmoothScroll />
-      <Loader logo={content.meta?.logoDark} />
+      <Loader logo={content.meta?.logoLight || content.meta?.logoDark} />
       <Nav data={content.nav} meta={content.meta} />
-      {/* the 3D diorama: one fixed layer behind the hero and the pinned process */}
-      <Scene theme={content.theme} stepCount={stepCount} />
-      <Hero data={content.hero} />
-      <Process data={content.process} />
+      <SectionDock content={content} />
+
+      <Hero data={content.hero} theme={content.theme} />
+
       <main>
+        {/* 01 — Warm Alabaster Vision */}
         <About data={content.about} />
-        <Services data={content.services} />
+
+        {/* 01b — Dark Sticky Precision Resolution Reveal */}
+        <ResolutionReveal theme={content.theme} />
+
+        {/* 02 — Warm Alabaster Services + Monochrome Isometric Maquettes */}
+        <Services data={content.services} theme={content.theme} />
+
+        {/* 03 — Dark Full-Bleed Process Accordion */}
+        <Process data={content.process} />
+
+        {/* 04 — Dark Asymmetric Editorial Projects Feed */}
         <Projects data={content.projects} />
+
+        {/* 05 — Spectral Mosaic Band + Warm Alabaster Approach & Milestones */}
+        <Statement data={content.statement} steps={content.process?.steps} />
+
+        {/* 06 — Dark 4×N Hairline Technology Matrix */}
         <Stack data={content.stack} />
-        <Statement data={content.statement} />
+
+        {/* 06b — Warm Alabaster Sticky FAQ */}
         <Faq data={content.faq} />
+
+        {/* 07 — Moody Orbital Pre-Footer Contact CTA */}
         <Finale data={content.finale} />
       </main>
+
       <Footer data={content.footer} meta={content.meta} />
       <Reveal version={version} />
     </>

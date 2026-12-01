@@ -6,7 +6,7 @@
   min-height: 100vh;
   background: #f4f6fb;
   color: #0f172a;
-  font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --adm-bg: #f4f6fb;
   --adm-surface: #ffffff;
   --adm-soft: #f8fafd;
@@ -14,17 +14,17 @@
   --adm-border-strong: rgba(15, 23, 42, 0.18);
   --adm-ink: #0f172a;
   --adm-muted: #5a657c;
-  --adm-accent: #3b4be0;
-  --adm-accent-soft: rgba(59, 75, 224, 0.09);
+  --adm-accent: #d6492a;
+  --adm-accent-soft: rgba(214, 73, 42, 0.1);
   --adm-danger: #dc2626;
   --adm-danger-soft: rgba(220, 38, 38, 0.09);
   --adm-success: #0f9d58;
   --adm-success-soft: rgba(15, 157, 88, 0.1);
   --adm-warn: #d97706;
   --adm-warn-soft: rgba(217, 119, 6, 0.12);
-  --adm-radius: 14px;
+  --adm-radius: 6px;
   --adm-mono: "JetBrains Mono", ui-monospace, monospace;
-  --adm-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  --adm-display: "Inter", system-ui, sans-serif;
 }
 
 .admin-root *, .admin-root *::before, .admin-root *::after {
