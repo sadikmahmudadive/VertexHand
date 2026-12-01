@@ -16,7 +16,7 @@ export default function Hero({ data = DEFAULT_CONTENT.hero, theme = DEFAULT_CONT
 
       <div className="hero-hud-top" aria-hidden="true">
         <span>SYS // VERTEXHAND STUDIO</span>
-        <span>FULL-STACK · MOBILE · ERP · IOT</span>
+        <span>SOFTWARE · SAAS · AI · AUTOMATION</span>
       </div>
 
       <div className="container hero-inner">

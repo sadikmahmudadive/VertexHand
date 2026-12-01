@@ -11,11 +11,13 @@ import ResolutionReveal from "@/components/ResolutionReveal";
 import Services from "@/components/Services";
 import Process from "@/components/Process";
 import Projects from "@/components/Projects";
+import IndustriesLabs from "@/components/IndustriesLabs";
 import Statement from "@/components/Statement";
 import Stack from "@/components/Stack";
 import Faq from "@/components/Faq";
 import Finale from "@/components/Finale";
 import Footer from "@/components/Footer";
+import VertexAiModal from "@/components/VertexAiModal";
 import Reveal from "@/components/Reveal";
 import { subscribeSiteContent } from "@/lib/contentStore";
 import { mergeSiteContent } from "@/lib/defaultContent";
@@ -66,19 +68,22 @@ export default function SiteShell({ initialContent }) {
         {/* 01b — Dark Sticky Precision Resolution Reveal */}
         <ResolutionReveal theme={content.theme} />
 
-        {/* 02 — Warm Alabaster Services + Monochrome Isometric Maquettes */}
+        {/* 02 — Warm Alabaster Capabilities + PBR Hardware Models */}
         <Services data={content.services} theme={content.theme} />
 
         {/* 03 — Dark Full-Bleed Process Accordion */}
         <Process data={content.process} />
 
-        {/* 04 — Dark Asymmetric Editorial Projects Feed */}
+        {/* 04 — Dark Asymmetric Product Ecosystem & Projects Feed */}
         <Projects data={content.projects} />
 
-        {/* 05 — Spectral Mosaic Band + Warm Alabaster Approach & Milestones */}
+        {/* 04.5 Industries Matrix (Light) & 04.8 VertexHand Labs Tools + Insights (Dark) */}
+        <IndustriesLabs />
+
+        {/* 05 — Spectral Mosaic Band + Warm Alabaster Scroll-Driven Approach & Milestones */}
         <Statement data={content.statement} steps={content.process?.steps} />
 
-        {/* 06 — Dark 4×N Hairline Technology Matrix */}
+        {/* 06 — Dark 4×N Hairline Engineering Foundation Matrix */}
         <Stack data={content.stack} />
 
         {/* 06b — Warm Alabaster Sticky FAQ */}
@@ -89,6 +94,7 @@ export default function SiteShell({ initialContent }) {
       </main>
 
       <Footer data={content.footer} meta={content.meta} />
+      <VertexAiModal />
       <Reveal version={version} />
     </>
   );
