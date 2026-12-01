@@ -1,14 +1,28 @@
 import SplitHeading from "./SplitHeading";
+import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
-export default function Finale() {
+export default function Finale({ data = DEFAULT_CONTENT.finale }) {
+  if (data?.visible === false) return null;
+  const lines = Array.isArray(data?.headingLines) && data.headingLines.length
+    ? data.headingLines
+    : DEFAULT_CONTENT.finale.headingLines;
+
   return (
     <section className="sec finale" id="contact">
       <div className="wrap center">
-        <SplitHeading lines={["Have an idea?", "Let's give it shape."]} />
-        <p className="lede" data-reveal="">Tell us about your app, website or system. We'll reply with a plan, a timeline and an honest price.</p>
+        <SplitHeading lines={lines} />
+        {data?.lede && <p className="lede" data-reveal="">{data.lede}</p>}
         <div className="cta-row" data-reveal="">
-          <a className="pill dark lg" href="mailto:hello@vertexhand.com?subject=New%20project">Start a project</a>
-          <a className="pill soft lg" href="#projects">See our work</a>
+          {data?.primaryCta?.label && (
+            <a className="pill dark lg" href={data.primaryCta.href || "mailto:hello@vertexhand.com"}>
+              {data.primaryCta.label}
+            </a>
+          )}
+          {data?.secondaryCta?.label && (
+            <a className="pill soft lg" href={data.secondaryCta.href || "#projects"}>
+              {data.secondaryCta.label}
+            </a>
+          )}
         </div>
       </div>
     </section>

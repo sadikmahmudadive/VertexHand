@@ -1,0 +1,544 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following Firestore data structures
+// for the VertexHand Next.js + Firebase CMS application:
+//
+// 1. Collection: site
+//    Document ID: content (single public website content document)
+//    Access: Publicly readable (explicitly required for SSR REST & live
+//            visitor onSnapshot updates); writable only by authorized admins.
+//            Delete is denied.
+//    Fields:
+//      - meta: map (required) - SEO & brand config
+//          { title: string (<=200), description: string (<=1000),
+//            themeColor: string (<=32), brandName: string (<=120),
+//            logoDark: assetRef (<=1000), logoLight: assetRef (<=1000),
+//            favicon: assetRef (<=1000) }
+//      - theme: map (required) - CSS color palette & 3D scene settings
+//          { bg, ink, muted, paper, soft, accent, gold: string (<=32),
+//            sceneEnabled: bool, vignetteEnabled: bool,
+//            grainOpacity: int|float (0..1) }
+//      - nav: map (required) - Navbar links & CTA buttons
+//          { links: list (<=20), secondaryCta: linkItem, primaryCta: linkItem }
+//      - hero: map (required) - Opening hero section
+//          { headingLines: list (<=10), subtitle: string (<=1000),
+//            scrollCueText: string (<=200), scrollCueHref: href (<=500) }
+//      - process: map (required) - Pinned 3D workflow steps
+//          { visible: bool, ariaLabel: string (<=200), steps: list (<=20) }
+//      - about: map (required) - About section & value cards
+//          { visible: bool, headingLines: list (<=10), features: list (<=30) }
+//      - services: map (required) - Services grid
+//          { visible: bool, kicker: string (<=120), headingLines: list (<=10),
+//            items: list (<=50) }
+//      - projects: map (required) - Portfolio categories & projects
+//          { visible: bool, kicker: string (<=120), headingLines: list (<=10),
+//            lede: string (<=1000), viewMoreLabel: string (<=120),
+//            ctaLabel: string (<=120), liveSiteLabel: string (<=120),
+//            categories: list (<=30), items: list (<=100) }
+//      - stack: map (required) - Technology stack chips
+//          { visible: bool, kicker: string (<=120), headingLines: list (<=10),
+//            lede: string (<=1000), tools: list (<=100) }
+//      - statement: map (required) - Editorial statement banner
+//          { visible: bool, headingLines: list (<=10), lede: string (<=2000),
+//            ctaLabel: string (<=120), ctaHref: href (<=500) }
+//      - faq: map (required) - FAQ accordion items
+//          { visible: bool, headingLines: list (<=10), items: list (<=50) }
+//      - finale: map (required) - Closing CTA / contact block
+//          { visible: bool, headingLines: list (<=10), lede: string (<=1000),
+//            primaryCta: linkItem, secondaryCta: linkItem }
+//      - footer: map (required) - Footer tagline, columns & copyright
+//          { description: string (<=1000), columns: list (<=10),
+//            copyrightText: string (<=300) }
+//      - updatedAt: timestamp (required, must equal request.time)
+//      - updatedBy: string (required, valid email <=254, matches auth token email)
+//
+// 2. Collection: admins
+//    Document ID: {userId} (Firebase Auth UID)
+//    Access: Readable only by the document owner or an authorized admin.
+//            Creatable only by the bootstrapped default admin (admin@mail.com)
+//            for their own UID, or by an already-existing admin.
+//            Updatable only by an already-existing admin.
+//            Deletable only by an already-existing admin for non-self docs.
+//    Fields:
+//      - uid: string (required, immutable, matches document ID, 1..128 chars)
+//      - email: string (required, valid email <=254)
+//      - role: string (required, must be 'admin')
+//      - createdAt: timestamp (required, immutable, equals request.time on create)
+//
+// 3. Collection: media
+//    Document ID: {mediaId} (sanitized Cloudinary publicId or generated media ID)
+//    Access: Read (including orderBy('uploadedAt', 'desc')), create, update,
+//            and delete restricted strictly to authorized admins.
+//    Fields:
+//      - url: string (required, valid http(s) URL, <=2048 chars)
+//      - publicId: string (required, immutable on update, 1..512 chars)
+//      - name: string (required, 1..255 chars)
+//      - format: string (required, <=32 chars)
+//      - width: int (required, 0..50000)
+//      - height: int (required, 0..50000)
+//      - bytes: int (required, 0..20971520)
+//      - uploadedBy: string (required, valid email <=254, matches auth token email)
+//      - uploadedAt: timestamp (required, must equal request.time)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated Firebase Auth user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document by document ID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify uid field matches the authenticated user on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    // Verify uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    // Check if the caller is the bootstrapped default admin.
+    // Note: For production hardening, migrate to Firebase Custom Claims
+    // and enforce request.auth.token.email_verified == true.
+    function isBootstrapAdmin() {
+      return isAuthenticated() &&
+             request.auth.token.email == 'admin@mail.com';
+    }
+
+    // Check if the caller already has a verified admin record in /admins/{uid}
+    function isExistingAdmin() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Check if the caller is an authorized CMS admin
+    function isAdmin() {
+      return isBootstrapAdmin() || isExistingAdmin();
+    }
+
+    // Validate required fields exist on the incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate the incoming document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate a map has the exact set of required & allowed keys
+    function hasExactKeys(mapData, keys) {
+      return mapData is map &&
+             mapData.keys().hasOnly(keys) &&
+             mapData.keys().hasAll(keys);
+    }
+
+    // Validate a string value within min/max length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    // Validate a list and enforce maximum size
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // Validate HTTP/HTTPS URL format and length
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 2048 &&
+             (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    // Validate email format and length
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() > 0 &&
+             email.size() <= 254 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Validate an image asset reference (empty, relative /assets/... path, or http(s) URL)
+    function isValidAssetRef(val) {
+      return val is string &&
+             val.size() <= 1000 &&
+             (val == '' || val.matches('^/.*') || isValidUrl(val));
+    }
+
+    // Validate a safe link target (empty, #anchor, /relative, mailto:, tel:, or http(s) URL)
+    function isValidHref(href) {
+      return href is string &&
+             href.size() <= 500 &&
+             (href == '' ||
+              href.matches('^#.*') ||
+              href.matches('^/.*') ||
+              href.matches('^mailto:.*') ||
+              href.matches('^tel:.*') ||
+              isValidUrl(href));
+    }
+
+    // Validate a CSS color token string
+    function isValidColor(val) {
+      return isValidString(val, 0, 32);
+    }
+
+    // ===============================================================
+    // Domain Validators — /site/content
+    // ===============================================================
+
+    function isValidHeadingLines(lines) {
+      return isValidList(lines, 10) &&
+             (lines.size() == 0 || isValidString(lines[0], 0, 200));
+    }
+
+    function isValidLinkItem(item) {
+      return hasExactKeys(item, ['label', 'href']) &&
+             isValidString(item.label, 0, 120) &&
+             isValidHref(item.href);
+    }
+
+    function isValidProcessStep(step) {
+      return hasExactKeys(step, ['title', 'text']) &&
+             isValidString(step.title, 0, 200) &&
+             isValidString(step.text, 0, 2000);
+    }
+
+    function isValidIconCard(card) {
+      return hasExactKeys(card, ['title', 'text', 'icon']) &&
+             isValidString(card.title, 0, 200) &&
+             isValidString(card.text, 0, 2000) &&
+             isValidString(card.icon, 0, 4000);
+    }
+
+    function isValidProjectCategory(cat) {
+      return hasExactKeys(cat, ['id', 'label']) &&
+             isValidString(cat.id, 0, 64) &&
+             isValidString(cat.label, 0, 120);
+    }
+
+    function isValidProjectItem(item) {
+      return item is map &&
+             item.keys().hasOnly([
+               'id', 'title', 'cat', 'catLabel', 'kind', 'hue',
+               'image', 'url', 'tagline', 'desc', 'highlights', 'stack', 'sample'
+             ]) &&
+             item.keys().hasAll([
+               'id', 'title', 'cat', 'catLabel', 'kind', 'hue',
+               'tagline', 'desc', 'highlights', 'stack'
+             ]) &&
+             isValidString(item.id, 0, 120) &&
+             isValidString(item.title, 0, 200) &&
+             isValidString(item.cat, 0, 64) &&
+             isValidString(item.catLabel, 0, 200) &&
+             item.kind is string &&
+             item.kind in ['app', 'web', 'dash', 'pos', 'crm', 'iot'] &&
+             (item.hue is int || item.hue is float) &&
+             item.hue >= 0 && item.hue <= 360 &&
+             (!('image' in item) || isValidAssetRef(item.image)) &&
+             (!('url' in item) || (item.url is string && item.url.size() <= 1000 && (item.url == '' || isValidUrl(item.url)))) &&
+             isValidString(item.tagline, 0, 400) &&
+             isValidString(item.desc, 0, 4000) &&
+             isValidList(item.highlights, 20) &&
+             isValidList(item.stack, 30) &&
+             (!('sample' in item) || item.sample is bool);
+    }
+
+    function isValidFaqItem(qa) {
+      return hasExactKeys(qa, ['question', 'answer']) &&
+             isValidString(qa.question, 0, 500) &&
+             isValidString(qa.answer, 0, 4000);
+    }
+
+    function isValidFooterColumn(col) {
+      return hasExactKeys(col, ['heading', 'links']) &&
+             isValidString(col.heading, 0, 120) &&
+             isValidList(col.links, 20) &&
+             (col.links.size() == 0 || isValidLinkItem(col.links[0]));
+    }
+
+    function isValidMeta(m) {
+      return hasExactKeys(m, [
+               'title', 'description', 'themeColor', 'brandName',
+               'logoDark', 'logoLight', 'favicon'
+             ]) &&
+             isValidString(m.title, 0, 200) &&
+             isValidString(m.description, 0, 1000) &&
+             isValidColor(m.themeColor) &&
+             isValidString(m.brandName, 0, 120) &&
+             isValidAssetRef(m.logoDark) &&
+             isValidAssetRef(m.logoLight) &&
+             isValidAssetRef(m.favicon);
+    }
+
+    function isValidTheme(t) {
+      return hasExactKeys(t, [
+               'bg', 'ink', 'muted', 'paper', 'soft', 'accent', 'gold',
+               'sceneEnabled', 'vignetteEnabled', 'grainOpacity'
+             ]) &&
+             isValidColor(t.bg) &&
+             isValidColor(t.ink) &&
+             isValidColor(t.muted) &&
+             isValidColor(t.paper) &&
+             isValidColor(t.soft) &&
+             isValidColor(t.accent) &&
+             isValidColor(t.gold) &&
+             t.sceneEnabled is bool &&
+             t.vignetteEnabled is bool &&
+             (t.grainOpacity is int || t.grainOpacity is float) &&
+             t.grainOpacity >= 0 && t.grainOpacity <= 1;
+    }
+
+    function isValidNav(n) {
+      return hasExactKeys(n, ['links', 'secondaryCta', 'primaryCta']) &&
+             isValidList(n.links, 20) &&
+             (n.links.size() == 0 || isValidLinkItem(n.links[0])) &&
+             isValidLinkItem(n.secondaryCta) &&
+             isValidLinkItem(n.primaryCta);
+    }
+
+    function isValidHero(h) {
+      return hasExactKeys(h, ['headingLines', 'subtitle', 'scrollCueText', 'scrollCueHref']) &&
+             isValidHeadingLines(h.headingLines) &&
+             isValidString(h.subtitle, 0, 1000) &&
+             isValidString(h.scrollCueText, 0, 200) &&
+             isValidHref(h.scrollCueHref);
+    }
+
+    function isValidProcess(p) {
+      return hasExactKeys(p, ['visible', 'ariaLabel', 'steps']) &&
+             p.visible is bool &&
+             isValidString(p.ariaLabel, 0, 200) &&
+             isValidList(p.steps, 20) &&
+             (p.steps.size() == 0 || isValidProcessStep(p.steps[0]));
+    }
+
+    function isValidAbout(a) {
+      return hasExactKeys(a, ['visible', 'headingLines', 'features']) &&
+             a.visible is bool &&
+             isValidHeadingLines(a.headingLines) &&
+             isValidList(a.features, 30) &&
+             (a.features.size() == 0 || isValidIconCard(a.features[0]));
+    }
+
+    function isValidServices(s) {
+      return hasExactKeys(s, ['visible', 'kicker', 'headingLines', 'items']) &&
+             s.visible is bool &&
+             isValidString(s.kicker, 0, 120) &&
+             isValidHeadingLines(s.headingLines) &&
+             isValidList(s.items, 50) &&
+             (s.items.size() == 0 || isValidIconCard(s.items[0]));
+    }
+
+    function isValidProjects(p) {
+      return hasExactKeys(p, [
+               'visible', 'kicker', 'headingLines', 'lede',
+               'viewMoreLabel', 'ctaLabel', 'liveSiteLabel',
+               'categories', 'items'
+             ]) &&
+             p.visible is bool &&
+             isValidString(p.kicker, 0, 120) &&
+             isValidHeadingLines(p.headingLines) &&
+             isValidString(p.lede, 0, 1000) &&
+             isValidString(p.viewMoreLabel, 0, 120) &&
+             isValidString(p.ctaLabel, 0, 120) &&
+             isValidString(p.liveSiteLabel, 0, 120) &&
+             isValidList(p.categories, 30) &&
+             (p.categories.size() == 0 || isValidProjectCategory(p.categories[0])) &&
+             isValidList(p.items, 100) &&
+             (p.items.size() == 0 || isValidProjectItem(p.items[0]));
+    }
+
+    function isValidStack(s) {
+      return hasExactKeys(s, ['visible', 'kicker', 'headingLines', 'lede', 'tools']) &&
+             s.visible is bool &&
+             isValidString(s.kicker, 0, 120) &&
+             isValidHeadingLines(s.headingLines) &&
+             isValidString(s.lede, 0, 1000) &&
+             isValidList(s.tools, 100) &&
+             (s.tools.size() == 0 || isValidString(s.tools[0], 0, 100));
+    }
+
+    function isValidStatement(s) {
+      return hasExactKeys(s, ['visible', 'headingLines', 'lede', 'ctaLabel', 'ctaHref']) &&
+             s.visible is bool &&
+             isValidHeadingLines(s.headingLines) &&
+             isValidString(s.lede, 0, 2000) &&
+             isValidString(s.ctaLabel, 0, 120) &&
+             isValidHref(s.ctaHref);
+    }
+
+    function isValidFaq(f) {
+      return hasExactKeys(f, ['visible', 'headingLines', 'items']) &&
+             f.visible is bool &&
+             isValidHeadingLines(f.headingLines) &&
+             isValidList(f.items, 50) &&
+             (f.items.size() == 0 || isValidFaqItem(f.items[0]));
+    }
+
+    function isValidFinale(f) {
+      return hasExactKeys(f, ['visible', 'headingLines', 'lede', 'primaryCta', 'secondaryCta']) &&
+             f.visible is bool &&
+             isValidHeadingLines(f.headingLines) &&
+             isValidString(f.lede, 0, 1000) &&
+             isValidLinkItem(f.primaryCta) &&
+             isValidLinkItem(f.secondaryCta);
+    }
+
+    function isValidFooter(f) {
+      return hasExactKeys(f, ['description', 'columns', 'copyrightText']) &&
+             isValidString(f.description, 0, 1000) &&
+             isValidList(f.columns, 10) &&
+             (f.columns.size() == 0 || isValidFooterColumn(f.columns[0])) &&
+             isValidString(f.copyrightText, 0, 300);
+    }
+
+    function isValidSiteContent(data) {
+      let allowedKeys = [
+        'meta', 'theme', 'nav', 'hero', 'process', 'about', 'services',
+        'projects', 'stack', 'statement', 'faq', 'finale', 'footer',
+        'updatedAt', 'updatedBy'
+      ];
+      return hasOnlyAllowedFields(allowedKeys) &&
+             hasRequiredFields(allowedKeys) &&
+             isValidMeta(data.meta) &&
+             isValidTheme(data.theme) &&
+             isValidNav(data.nav) &&
+             isValidHero(data.hero) &&
+             isValidProcess(data.process) &&
+             isValidAbout(data.about) &&
+             isValidServices(data.services) &&
+             isValidProjects(data.projects) &&
+             isValidStack(data.stack) &&
+             isValidStatement(data.statement) &&
+             isValidFaq(data.faq) &&
+             isValidFinale(data.finale) &&
+             isValidFooter(data.footer) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time &&
+             isValidEmail(data.updatedBy) &&
+             data.updatedBy == request.auth.token.email;
+    }
+
+    // ===============================================================
+    // Domain Validators — /admins/{userId}
+    // ===============================================================
+
+    function isValidAdmin(data, userId) {
+      let allowedKeys = ['uid', 'email', 'role', 'createdAt'];
+      return hasOnlyAllowedFields(allowedKeys) &&
+             hasRequiredFields(allowedKeys) &&
+             isValidString(data.uid, 1, 128) &&
+             data.uid == userId &&
+             isValidEmail(data.email) &&
+             data.role is string &&
+             data.role == 'admin' &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Domain Validators — /media/{mediaId}
+    // ===============================================================
+
+    function isValidMediaAsset(data) {
+      let allowedKeys = [
+        'url', 'publicId', 'name', 'format',
+        'width', 'height', 'bytes', 'uploadedBy', 'uploadedAt'
+      ];
+      return hasOnlyAllowedFields(allowedKeys) &&
+             hasRequiredFields(allowedKeys) &&
+             isValidUrl(data.url) &&
+             isValidString(data.publicId, 1, 512) &&
+             isValidString(data.name, 1, 255) &&
+             isValidString(data.format, 0, 32) &&
+             data.width is int && data.width >= 0 && data.width <= 50000 &&
+             data.height is int && data.height >= 0 && data.height <= 50000 &&
+             data.bytes is int && data.bytes >= 0 && data.bytes <= 20971520 &&
+             isValidEmail(data.uploadedBy) &&
+             data.uploadedBy == request.auth.token.email &&
+             data.uploadedAt is timestamp &&
+             data.uploadedAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Single public website content document (/site/content).
+    // Public read is explicitly permitted ONLY for this single document so
+    // unauthenticated visitors and Vercel SSR REST fetches receive live CMS updates.
+    // No other documents in /site are accessible.
+    match /site/content {
+      allow read: if true;
+      allow create: if isAdmin() &&
+                       isValidSiteContent(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidSiteContent(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Admin registry (/admins/{userId}).
+    // Contains admin email PII: strictly scoped to the document owner or existing admins.
+    // Prevents privilege escalation: arbitrary authenticated users can NEVER create
+    // or elevate an admin document.
+    match /admins/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if (
+                         (isBootstrapAdmin() &&
+                          isOwner(userId) &&
+                          uidUnchanged() &&
+                          request.resource.data.email == request.auth.token.email) ||
+                         isExistingAdmin()
+                       ) &&
+                       isValidAdmin(request.resource.data, userId) &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isExistingAdmin() &&
+                       isValidAdmin(request.resource.data, userId) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['uid', 'createdAt']);
+      allow delete: if isExistingAdmin() && !isOwner(userId);
+    }
+
+    // Cloudinary media catalog (/media/{mediaId}).
+    // Admin-only read (supports orderBy('uploadedAt', 'desc')), write, and delete.
+    match /media/{mediaId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidMediaAsset(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidMediaAsset(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['publicId']);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny all other collections and documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

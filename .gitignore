@@ -4,6 +4,7 @@ out
 dist
 .env
 .env.*
+!.env.example
 .claude/
 *.log
 .DS_Store

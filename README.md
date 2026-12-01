@@ -1,29 +1,48 @@
 # VertexHand
 
-Website for **VertexHand** — custom Android & iOS apps, websites, e-commerce, ERP / CRM / POS / HRM / management systems, IoT & embedded, plus hosting and domains.
+Website & CMS for **VertexHand** — custom Android & iOS apps, websites, e-commerce, ERP / CRM / POS / HRM / management systems, IoT & embedded, plus hosting and domains.
 
-A scroll-driven 3D website built with [Next.js](https://nextjs.org/) (App Router, React 19) and [three.js](https://threejs.org/). One fixed 3D "clay" tech city sits behind the hero and a pinned five-step process: scrolling glides the camera from the city overview through Discover, Design, Build, Launch and Support, with a radar pulse, a tile light-wave, tiles growing into a skyline, light beams and an orbit ring. White content sections follow (what we build, projects, technology, FAQ, contact).
+A scroll-driven 3D website built with [Next.js](https://nextjs.org/) (App Router, React 19) and [three.js](https://threejs.org/), paired with a full **Admin Panel (`/admin`)** backed by **Firebase Authentication**, **Cloud Firestore**, and **Cloudinary** media storage.
 
 ## Run
 
 ```bash
 npm install
-npm run dev      # http://localhost:5181
-npm run build    # static export → out/ (deploy that folder anywhere: Vercel, Cloudflare Pages, GitHub Pages)
+cp .env.example .env.local   # fill in Firebase + Cloudinary keys
+npm run dev                  # http://localhost:5181 (Admin: http://localhost:5181/admin)
+npm run build                # Next.js production build (deploy to Vercel)
 ```
+
+## Admin Panel (`/admin`)
+
+- **Default credentials:** `admin@mail.com` / `123456789`
+  - When Firebase Auth is configured (with **Email/Password** sign-in enabled in Firebase Console), logging in with the default credentials automatically provisions `admin@mail.com` on first sign-in and registers the admin profile in Firestore (`/admins/{uid}`).
+  - You can update the Firebase Auth password anytime from **Account & Setup** inside `/admin`.
+  - Without `.env.local` configured yet, `/admin` runs in **Local Preview Mode** (saving edits to `localStorage`) so you can test every editor immediately.
+- **What you can manage:** SEO & Brand (title, description, theme color, dark/light logos, favicon), Theme & 3D Diorama colors/toggles, Navigation links & CTAs, Hero, Pinned 5-step Process, About features & SVG icons, Services & SVG icons, Projects & Filter Categories (with Cloudinary screenshot uploads & Media Library), Technology Stack chips, Statement banner, FAQ accordion, Contact / Finale CTAs, and Footer columns.
+
+## Firebase & Cloudinary Setup
+
+1. Copy [`.env.example`](.env.example) to `.env.local` and set your Firebase web config (`NEXT_PUBLIC_FIREBASE_*`) and Cloudinary credentials (`NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`).
+2. In Firebase Console:
+   - Enable **Authentication → Sign-in method → Email/Password**.
+   - Create a **Cloud Firestore** database.
+   - Deploy security rules: `firebase deploy --only firestore:rules` (review `firestore.rules` first).
+3. On Vercel, add the same environment variables in **Project Settings → Environment Variables**.
 
 ## Where things live
 
 | Path | What |
 |---|---|
-| `app/layout.jsx` | HTML shell, page title/description, fonts |
-| `app/page.jsx` | Puts the sections together, in order |
-| `app/globals.css` | All styling (light theme) |
-| `components/` | One component per section (`Hero`, `Process`, `About`, `Services`, `Projects`, `Faq`, …) plus `Scene` (3D canvas), `SmoothScroll` (Lenis) and `Reveal` (scroll-in animations) |
+| `app/layout.jsx` | Dynamic metadata/viewport from Firestore, fonts, HTML shell |
+| `app/page.jsx` | Server-rendered homepage fetching live Firestore content |
+| `app/admin/` | Admin panel route (`/admin`) and scoped styles |
+| `app/api/cloudinary/` | Firebase-token-protected Cloudinary upload & delete Route Handlers |
+| `components/` | Homepage sections (`SiteShell`, `Hero`, `Process`, `About`, `Services`, `Projects`, `Stack`, `Statement`, `Faq`, `Finale`, `Footer`, `Scene`, `Reveal`) |
+| `components/admin/` | Admin dashboard, section editors, Projects editor, Cloudinary Media Library, Account & Setup |
+| `lib/defaultContent.js` | Complete site content schema & factory defaults |
+| `lib/firebase.js` | Firebase App, Auth, and Firestore initialization |
+| `lib/contentStore.js` | Client Firestore real-time reads, writes, and media catalog |
+| `lib/serverContent.js` | Server-side Firestore REST reader for SSR & SEO metadata |
 | `lib/scene.js` | The 3D diorama, camera stations and scroll-driven animation |
-| `lib/projects.js` | **Project showcase data** — edit the `PROJECTS` array |
-| `public/assets/` | Logos and project screenshots |
-
-To add a project: copy an entry in `lib/projects.js`, put its screenshot in `public/assets/projects/` and set `image: "/assets/projects/your-file.webp"`.
-
-Respects `prefers-reduced-motion`.
+| `firestore.rules` | Prototype Cloud Firestore Security Rules |

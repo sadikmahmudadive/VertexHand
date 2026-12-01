@@ -1,16 +1,21 @@
 import SplitHeading from "./SplitHeading";
+import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
-const TOOLS = ["Python", "Java", "Flutter", "Firebase", "Cloudflare", "Node.js", "React", "Next.js", "Vite"];
+export default function Stack({ data = DEFAULT_CONTENT.stack }) {
+  if (data?.visible === false) return null;
+  const tools = Array.isArray(data?.tools) ? data.tools : [];
+  const lines = Array.isArray(data?.headingLines) && data.headingLines.length
+    ? data.headingLines
+    : DEFAULT_CONTENT.stack.headingLines;
 
-export default function Stack() {
   return (
     <section className="sec soft" id="stack">
       <div className="wrap center">
-        <p className="kicker" data-reveal="">Technology</p>
-        <SplitHeading lines={["Tools we trust."]} />
-        <p className="lede" data-reveal="">Chosen for the job, not inherited from habit.</p>
+        {data?.kicker && <p className="kicker" data-reveal="">{data.kicker}</p>}
+        <SplitHeading lines={lines} />
+        {data?.lede && <p className="lede" data-reveal="">{data.lede}</p>}
         <ul className="chips" data-reveal="">
-          {TOOLS.map((t) => <li key={t}>{t}</li>)}
+          {tools.map((t, i) => <li key={`${t}-${i}`}>{t}</li>)}
         </ul>
       </div>
     </section>

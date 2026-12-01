@@ -6,13 +6,13 @@ import { useEffect } from "react";
    viewport, and each .split heading rises word by word — CSS transitions only,
    no per-scroll JavaScript. State lives in data-* attributes (not className)
    so React re-renders never wipe it. */
-export default function Reveal() {
+export default function Reveal({ version = 0 }) {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timers = [];
     const passed = (e) => e.isIntersecting || e.boundingClientRect.top < 0; // on screen, or skipped past by an anchor jump
 
-    const headings = [...document.querySelectorAll(".split")];
+    const headings = [...document.querySelectorAll(".split:not([data-in])")];
     const hio = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -26,7 +26,7 @@ export default function Reveal() {
     );
     headings.forEach((h) => hio.observe(h));
 
-    const items = [...document.querySelectorAll("[data-reveal]")];
+    const items = [...document.querySelectorAll("[data-reveal]:not([data-in])")];
     // stagger siblings of the same grid/row a little
     const groups = new Map();
     for (const el of items) groups.set(el.parentElement, [...(groups.get(el.parentElement) ?? []), el]);
@@ -53,6 +53,6 @@ export default function Reveal() {
       io.disconnect();
       timers.forEach(clearTimeout);
     };
-  }, []);
+  }, [version]);
   return null;
 }

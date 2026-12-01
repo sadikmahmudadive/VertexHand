@@ -1,13 +1,26 @@
 import "./globals.css";
+import { getServerSiteContent } from "@/lib/serverContent";
 
-export const metadata = {
-  title: "VertexHand — Custom Software, Shaped by Hand",
-  description:
-    "VertexHand builds custom Android & iOS apps, websites, e-commerce, ERP, CRM, POS, HRM and management systems, IoT & embedded solutions — plus hosting and domains.",
-  icons: { icon: "/assets/vertexhand-dark.png", apple: "/assets/vertexhand-dark.png" },
-};
+export async function generateMetadata() {
+  const content = await getServerSiteContent();
+  const meta = content.meta || {};
+  const icon = meta.favicon || meta.logoDark || "/assets/vertexhand-dark.png";
 
-export const viewport = { themeColor: "#d8e3ef" };
+  return {
+    title: meta.title || "VertexHand — Custom Software, Shaped by Hand",
+    description:
+      meta.description ||
+      "VertexHand builds custom Android & iOS apps, websites, e-commerce, ERP, CRM, POS, HRM and management systems, IoT & embedded solutions — plus hosting and domains.",
+    icons: { icon, apple: icon },
+  };
+}
+
+export async function generateViewport() {
+  const content = await getServerSiteContent();
+  return {
+    themeColor: content.meta?.themeColor || content.theme?.bg || "#d8e3ef",
+  };
+}
 
 export default function RootLayout({ children }) {
   return (
