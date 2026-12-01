@@ -347,10 +347,26 @@ body::after {
 .nav-mobile-drawer a:last-child { border-bottom: 0; }
 
 @media (max-width: 960px) {
-  #brandnav { grid-template-columns: auto 1fr auto; }
+  #brandnav {
+    grid-template-columns: auto 1fr auto;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .nav-capsule {
+    justify-self: center;
+    width: fit-content;
+  }
   .nav-links { display: none; }
-  .nav-mobile-toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .nav-mobile-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 11px 12px; }
+  .nav-cta-flush { padding: 0 14px; font-size: 10px; }
   .nav-wordmark { font-size: 12.5px; }
+  .nav-mobile-drawer { inset: 62px 16px auto 16px; }
+}
+@media (max-width: 440px) {
+  .nav-emblem { width: 34px; height: 34px; }
+  .nav-mobile-toggle { padding: 10px 10px; font-size: 9.5px; letter-spacing: 0.08em; }
+  .nav-cta-flush { padding: 0 11px; font-size: 9.5px; letter-spacing: 0.08em; }
+  .nav-wordmark { font-size: 11.5px; }
 }
 
 /* ── Bottom Floating Section Dock ── */
@@ -552,7 +568,39 @@ body.ready .hero-right { opacity: 1; transform: none; }
 }
 
 @media (max-width: 900px) {
-  .hero-inner { grid-template-columns: 1fr; gap: 24px; }
+  #hero {
+    min-height: 100svh;
+    justify-content: flex-end;
+  }
+  .hero-vignette {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(17, 20, 25, 0.45) 0%,
+        rgba(17, 20, 25, 0.06) 18%,
+        rgba(17, 20, 25, 0.14) 40%,
+        rgba(17, 20, 25, 0.82) 56%,
+        rgba(17, 20, 25, 0.96) 68%,
+        var(--bg) 100%
+      );
+  }
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-top: 44svh;
+    padding-bottom: 34px;
+  }
+  #hero h1 {
+    font-size: clamp(28px, 8.2vw, 44px);
+    line-height: 1.06;
+    text-shadow: 0 2px 18px rgba(10, 12, 18, 0.65);
+  }
+  .hero-right { gap: 10px; }
+  .hero-right p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(244, 243, 239, 0.82);
+  }
   .hero-hud-top { display: none; }
 }
 
@@ -1641,7 +1689,11 @@ body.ready .hero-right { opacity: 1; transform: none; }
 }
 
 @media (max-width: 900px) { .tech-matrix { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .tech-matrix { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .tech-matrix { grid-template-columns: repeat(2, 1fr); }
+  .tech-cell { min-height: 106px; padding: 18px 14px; }
+  .tech-name { font-size: 16px; }
+}
 
 /* ── Section 06b: FAQ (Warm Alabaster Sticky Split) ── */
 #faq.faq-light {
@@ -1836,6 +1888,111 @@ body.ready .hero-right { opacity: 1; transform: none; }
 @media (max-width: 820px) {
   .foot-cols { grid-template-columns: 1fr 1fr; }
   .foot-cols > :first-child { grid-column: 1 / -1; }
+}
+
+/* ── Comprehensive Mobile Readability & Spacing Polish ── */
+@media (max-width: 760px) {
+  .h2-editorial { font-size: clamp(26px, 7.2vw, 38px); line-height: 1.12; }
+
+  /* Section 01 Vision */
+  #about.vision-sec { padding: 72px 0 64px; }
+  .vision-top-meta { flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  .vision-time { text-align: left; }
+  .vision-orbit-wrap { padding: 28px 0; }
+  .vision-statement { font-size: clamp(22px, 6vw, 32px); line-height: 1.26; }
+  .pillar-cell { padding: 24px 20px; }
+
+  /* Section 01b Resolution Reveal */
+  .res-reveal { height: 180vh; }
+  .res-top {
+    padding-top: 76px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .res-hud {
+    text-align: left;
+    padding: 9px 12px;
+    font-size: 9.5px;
+    width: 100%;
+  }
+  .res-hud strong { font-size: 13px; }
+  .res-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(17, 20, 25, 0.72) 0%,
+      rgba(17, 20, 25, 0.25) 30%,
+      rgba(17, 20, 25, 0.45) 58%,
+      rgba(17, 20, 25, 0.96) 100%
+    );
+  }
+  .res-bottom { padding-bottom: 72px; gap: 14px; }
+  .res-bottom h2 { font-size: clamp(24px, 7vw, 34px); }
+  .res-bottom p { font-size: 13.5px; color: rgba(244, 243, 239, 0.82); }
+
+  /* Section 02 Services */
+  #services.svc-sec { padding: 72px 0; }
+  .sec-intro-split { padding-bottom: 30px; gap: 16px; }
+  .svc-tabs { margin-bottom: 22px; }
+  .svc-detail h3 { font-size: clamp(23px, 6.2vw, 30px); }
+
+  /* Section 03 Process */
+  #process.proc-dark { padding: 72px 0; }
+  .proc-spec-strip { margin-top: 24px; font-size: 9.5px; }
+  .proc-acc-btn { padding: 18px 16px; }
+  .proc-acc-title { gap: 10px; }
+  .proc-acc-title span:last-child { font-size: 16px; }
+  .proc-acc-inner p { padding: 0 16px 20px; font-size: 14px; }
+
+  /* Section 04 Projects */
+  #projects.proj-dark { padding: 72px 0; }
+  .proj-top-bar { margin-bottom: 28px; }
+  .proj-filter-bar { width: 100%; border: 0; gap: 6px; }
+  .proj-filter-btn {
+    border: 1px solid var(--line-dark) !important;
+    padding: 10px 12px;
+    font-size: 10px;
+  }
+  .proj-featured { min-height: 320px; }
+  .proj-featured-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(17, 20, 25, 0.22) 0%,
+      rgba(17, 20, 25, 0.65) 42%,
+      rgba(17, 20, 25, 0.96) 100%
+    );
+  }
+  .proj-feed-row { padding: 18px 14px; }
+  .proj-feed-row h4 { font-size: 18px; }
+  .pm-body { padding: 24px 20px; }
+
+  /* Section 05 Milestones & Scrubber */
+  .milestones-sec { padding: 68px 0; }
+  .ms-header { margin-bottom: 34px; }
+  .wave-scrubber { gap: 10px; }
+  .wave-scrubber span { font-size: 9.5px; }
+
+  /* Section 06 / 06b / 07 & Floating Dock */
+  #stack.stack-dark,
+  #faq.faq-light { padding: 72px 0; }
+  #contact.finale-dark { padding: 76px 0 88px; }
+  .faq-row button { padding: 18px 0; font-size: 16px; }
+  .foot-dark { padding: 52px 0 36px; }
+  .foot-telemetry { font-size: 9.5px; gap: 12px; }
+
+  .section-dock {
+    bottom: 10px;
+    max-width: calc(100vw - 16px);
+    scrollbar-width: none;
+  }
+  .section-dock::-webkit-scrollbar { display: none; }
+  .dock-item { padding: 10px 9px; font-size: 9px; gap: 5px; }
+  .dock-arrow { padding: 10px 9px; }
+}
+@media (max-width: 520px) {
+  .dock-item .dock-num { display: none; }
+  .dock-item { padding: 10px 7px; font-size: 8.5px; letter-spacing: 0.05em; }
+  .dock-arrow { padding: 10px 7px; font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

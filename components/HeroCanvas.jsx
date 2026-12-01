@@ -807,10 +807,18 @@ export default function HeroCanvas({ theme }) {
       const h = wrap.clientHeight || window.innerHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      const isNarrow = w < 860;
-      // Frame the entire trio (heads to boots) cleanly between top navbar and bottom-left headline
-      camera.position.set(0, isNarrow ? 2.1 : 2.15, isNarrow ? 16.5 : 13.0);
-      camera.lookAt(0, isNarrow ? 1.15 : 1.02, 0);
+      const isNarrow = w <= 900;
+      if (isNarrow) {
+        // Fit all 3 robots cleanly inside narrow/portrait viewports and park them in the upper half
+        const fit = Math.max(1.18, 1.18 / Math.max(camera.aspect, 0.42));
+        camera.position.set(0, 2.25, 12.1 * fit);
+        camera.lookAt(0, 1.45, 0);
+        camera.setViewOffset(w, h, 0, Math.round(h * 0.145), w, h);
+      } else {
+        camera.clearViewOffset();
+        camera.position.set(0, 2.15, 13.0);
+        camera.lookAt(0, 1.02, 0);
+      }
       camera.updateProjectionMatrix();
     };
     resize();
