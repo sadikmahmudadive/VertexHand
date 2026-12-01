@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Year from "./Year";
 import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
+/* Zoho-style Multi-Column Soft-Grey Upper Footer (#F3F5F8) + Deep Dark Copyright Strip (#0B0D17). */
+
 export default function Footer({
   data = DEFAULT_CONTENT.footer,
   meta = DEFAULT_CONTENT.meta,
@@ -29,53 +31,65 @@ export default function Footer({
   }, []);
 
   const columns = Array.isArray(data?.columns) ? data.columns : [];
+  const brandName = meta?.brandName || "VertexHand";
 
   return (
-    <footer className="foot-dark" data-nav-theme="dark">
-      <div className="container">
-        <div className="foot-cols">
-          <div>
-            <a className="foot-brand" href="#top">
-              <img
-                src={meta?.logoLight || meta?.logoDark || "/assets/vertexhand-white.png"}
-                alt=""
-                width="28"
-                height="28"
-              />
-              <span>{meta?.brandName || "VertexHand"}</span>
-            </a>
-            {data?.description && <p className="foot-desc">{data.description}</p>}
-          </div>
-
-          {columns.map((col, ci) => (
-            <div key={`${col.heading}-${ci}`}>
-              <h4>{col.heading}</h4>
-              {(col.links || []).map((link, li) => (
-                <a key={`${link.href}-${li}`} href={link.href}>
-                  {link.label}
-                </a>
-              ))}
+    <footer>
+      <div className="z-footer-upper">
+        <div className="container">
+          <div className="z-footer-cols">
+            <div>
+              <a className="z-brand" href="#top">
+                <img
+                  src={meta?.logoDark || meta?.logoLight || "/assets/vertexhand-dark.png"}
+                  alt=""
+                  width="28"
+                  height="28"
+                />
+                <span>{brandName}</span>
+              </a>
+              {data?.description && <p className="z-footer-desc">{data.description}</p>}
             </div>
-          ))}
+
+            {columns.map((col, ci) => (
+              <div key={`${col.heading}-${ci}`}>
+                <h4>{col.heading}</h4>
+                {(col.links || []).map((link, li) => (
+                  <a key={`${link.href}-${li}`} href={link.href}>
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="z-footer-legal">
+            <span>Dhaka {liveTime || "00:00:00"} BST</span>
+            <span>·</span>
+            <span>23.8103° N, 90.4125° E</span>
+            <span>·</span>
+            <a href="#services">Capabilities</a>
+            <span>·</span>
+            <a href="#projects">Products</a>
+            <span>·</span>
+            <a href="#labs">Labs</a>
+            <span>·</span>
+            <a href="/admin">Admin Portal</a>
+          </div>
         </div>
+      </div>
 
-        <div className="foot-telemetry">
-          <div className="foot-telemetry-live">
-            <span>
-              <i className="foot-live-dot" aria-hidden="true" />
-              DHAKA {liveTime || "00:00:00"} BST
-            </span>
-            <span>23.8103° N · 90.4125° E</span>
-          </div>
-
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 18 }}>
-            <span>
-              © <Year /> {data?.copyrightText || "VertexHand. All rights reserved."}
-            </span>
-            <a className="foot-admin-link" href="/admin">
-              Admin
-            </a>
-          </div>
+      <div className="z-footer-dark">
+        <div className="container z-footer-dark-inner">
+          <img
+            src={meta?.logoLight || meta?.logoDark || "/assets/vertexhand-white.png"}
+            alt={brandName}
+            width="24"
+            height="24"
+          />
+          <span>
+            © <Year /> {data?.copyrightText || "VertexHand. All rights reserved."}
+          </span>
         </div>
       </div>
     </footer>

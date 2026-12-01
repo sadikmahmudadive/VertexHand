@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import SplitHeading from "./SplitHeading";
 import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
 export default function Faq({ data = DEFAULT_CONTENT.faq }) {
@@ -9,28 +8,32 @@ export default function Faq({ data = DEFAULT_CONTENT.faq }) {
   if (data?.visible === false) return null;
 
   const items = Array.isArray(data?.items) ? data.items : [];
-  const lines = Array.isArray(data?.headingLines) && data.headingLines.length
-    ? data.headingLines
-    : DEFAULT_CONTENT.faq.headingLines;
+  const lines =
+    Array.isArray(data?.headingLines) && data.headingLines.length
+      ? data.headingLines
+      : DEFAULT_CONTENT.faq.headingLines;
 
   return (
-    <section className="faq-light band-light" id="faq" data-nav-theme="light">
-      <div className="container faq-grid">
-        <div className="faq-sticky">
-          <div className="kicker">
-            <span className="br">[</span> 6.5 <span className="br">]</span> QUESTIONS
-          </div>
-          <SplitHeading lines={lines} className="h2-editorial split" />
+    <section className="z-faq-band" id="faq" aria-labelledby="faq-heading">
+      <div className="container z-faq-grid">
+        <div>
+          <div className="z-eyebrow">Frequently Asked Questions</div>
+          <h2 className="z-h2" id="faq-heading">
+            {lines.join(" ")}
+          </h2>
+          <p className="z-sub">
+            Clear answers on scope, ownership, timelines, and long-term partnership
+            before we write a single line of code.
+          </p>
         </div>
 
-        <div className="faq-list" id="faqList">
+        <div className="z-faq-list" id="faqList">
           {items.map((item, i) => {
             const isOpen = open === i;
             return (
               <div
                 key={`${item.question}-${i}`}
-                className={`faq-row${isOpen ? " on" : ""}`}
-                data-reveal=""
+                className={`z-faq-row${isOpen ? " on" : ""}`}
               >
                 <button
                   type="button"
@@ -38,11 +41,11 @@ export default function Faq({ data = DEFAULT_CONTENT.faq }) {
                   onClick={() => setOpen(isOpen ? -1 : i)}
                 >
                   <span>{item.question}</span>
-                  <span className="faq-plus" aria-hidden="true">
+                  <span className="z-faq-icon" aria-hidden="true">
                     {isOpen ? "−" : "+"}
                   </span>
                 </button>
-                <div className="faq-ans">
+                <div className="z-faq-ans">
                   <p>{item.answer}</p>
                 </div>
               </div>

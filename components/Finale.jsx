@@ -1,38 +1,36 @@
-import SplitHeading from "./SplitHeading";
 import { DEFAULT_CONTENT } from "@/lib/defaultContent";
+
+/* Soft-Grey Centered Closing CTA Band (#F5F7FA), mirroring zoho.com's
+   "Ready to do your best work? Let's get you started." band. */
 
 export default function Finale({ data = DEFAULT_CONTENT.finale }) {
   if (data?.visible === false) return null;
 
-  const lines = Array.isArray(data?.headingLines) && data.headingLines.length
-    ? data.headingLines
-    : DEFAULT_CONTENT.finale.headingLines;
+  const lines =
+    Array.isArray(data?.headingLines) && data.headingLines.length
+      ? data.headingLines
+      : DEFAULT_CONTENT.finale.headingLines;
 
   return (
-    <section className="finale-dark band-dark" id="contact" data-nav-theme="dark">
-      <div className="finale-orbit-bg" aria-hidden="true" />
-      <div className="container finale-grid">
-        <div className="finale-left">
-          <div className="kicker">
-            <span className="br">[</span> 7.0 <span className="br">]</span> CONTACT
-          </div>
-          <SplitHeading lines={lines} className="h2-editorial split" />
-          {data?.lede && <p data-reveal="">{data.lede}</p>}
-        </div>
+    <section className="z-cta-band" id="contact" aria-labelledby="cta-heading">
+      <div className="container">
+        <div className="z-eyebrow">Get Started</div>
+        <h2 id="cta-heading">{lines.join(" ")}</h2>
+        {data?.lede && <p>{data.lede}</p>}
 
-        <div className="finale-actions" data-reveal="">
+        <div className="z-cta-actions">
           {data?.primaryCta?.label && (
             <a
-              className="btn-sharp accent"
+              className="z-btn red"
               href={data.primaryCta.href || "mailto:hello@vertexhand.com"}
             >
-              {data.primaryCta.label}
+              {data.primaryCta.label} <span aria-hidden="true">›</span>
             </a>
           )}
           {data?.secondaryCta?.label && (
             <a
-              className="btn-sharp outline-dark"
-              href={data.secondaryCta.href || "#projects"}
+              className="z-btn blue-outline"
+              href={data.secondaryCta.href || "#labs"}
             >
               {data.secondaryCta.label}
             </a>

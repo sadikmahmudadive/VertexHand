@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import SplitHeading from "./SplitHeading";
 import { ART } from "@/lib/projects";
 import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
 function Visual({ p }) {
   return (
-    <div className="pv" style={{ "--h": p.hue ?? 20, width: "100%", height: "100%" }}>
+    <div className="pv" style={{ "--h": p.hue ?? 208, width: "100%", height: "100%" }}>
       {p.image ? (
         <img src={p.image} alt={p.title} loading="lazy" />
       ) : (
@@ -21,20 +20,24 @@ function Visual({ p }) {
   );
 }
 
-export default function Projects({ data = DEFAULT_CONTENT.projects }) {
+export default function Projects({
+  data = DEFAULT_CONTENT.projects,
+  externalOpenId = null,
+  onClearExternalOpen,
+}) {
   const [cat, setCat] = useState("all");
-  const [selectedId, setSelectedId] = useState(null);
   const [openId, setOpenId] = useState(null);
   const dialog = useRef(null);
 
   const items = Array.isArray(data?.items) ? data.items : [];
-  const rawCats = Array.isArray(data?.categories) && data.categories.length
-    ? data.categories
-    : DEFAULT_CONTENT.projects.categories;
+  const rawCats =
+    Array.isArray(data?.categories) && data.categories.length
+      ? data.categories
+      : DEFAULT_CONTENT.projects.categories;
   const cats = rawCats.filter((c) => c.id === "all" || items.some((p) => p.cat === c.id));
   const filtered = cat === "all" ? items : items.filter((p) => p.cat === cat);
-  const featured = filtered.find((p) => p.id === selectedId) || filtered[0] || null;
-  const current = items.find((p) => p.id === openId);
+  const activeId = externalOpenId || openId;
+  const current = items.find((p) => p.id === activeId);
 
   useEffect(() => {
     const d = dialog.current;
@@ -43,37 +46,38 @@ export default function Projects({ data = DEFAULT_CONTENT.projects }) {
 
   if (data?.visible === false) return null;
 
-  const lines = Array.isArray(data?.headingLines) && data.headingLines.length
-    ? data.headingLines
-    : DEFAULT_CONTENT.projects.headingLines;
+  const lines =
+    Array.isArray(data?.headingLines) && data.headingLines.length
+      ? data.headingLines
+      : DEFAULT_CONTENT.projects.headingLines;
 
-  const close = () => dialog.current?.open && dialog.current.close();
+  const close = () => {
+    if (dialog.current?.open) dialog.current.close();
+    setOpenId(null);
+    onClearExternalOpen?.();
+  };
 
   return (
     <>
-      <section className="proj-dark band-dark" id="projects" data-nav-theme="dark">
+      <section className="z-proj-band" id="projects" aria-labelledby="projects-heading">
         <div className="container">
-          <div className="proj-top-bar">
+          <div className="z-sec-head">
             <div>
-              <div className="kicker">
-                <span className="br">[</span> 4.0 <span className="br">]</span>{" "}
-                {data?.kicker || "Projects"}
-              </div>
-              <SplitHeading lines={lines} className="h2-editorial split" />
-              {data?.lede && <p className="proj-lede" data-reveal="">{data.lede}</p>}
+              <div className="z-eyebrow">{data?.kicker || "Products & Selected Work"}</div>
+              <h2 className="z-h2" id="projects-heading">
+                {lines.join(" ")}
+              </h2>
+              {data?.lede && <p className="z-sub">{data.lede}</p>}
             </div>
 
-            <div className="proj-filter-bar" role="group" aria-label="Filter projects">
+            <div className="z-filter-bar" role="group" aria-label="Filter products and projects">
               {cats.map((c) => (
                 <button
                   key={c.id}
                   type="button"
-                  className={`proj-filter-btn${cat === c.id ? " on" : ""}`}
+                  className={`z-filter-btn${cat === c.id ? " on" : ""}`}
                   aria-pressed={cat === c.id}
-                  onClick={() => {
-                    setCat(c.id);
-                    setSelectedId(null);
-                  }}
+                  onClick={() => setCat(c.id)}
                 >
                   {c.label}
                 </button>
@@ -81,96 +85,57 @@ export default function Projects({ data = DEFAULT_CONTENT.projects }) {
             </div>
           </div>
 
-          {featured && (
-            <div className="proj-editorial">
-              {/* Left: Featured dark editorial showcase card */}
+          <div className="z-proj-grid">
+            {filtered.map((p) => (
               <article
-                className="proj-featured"
+                key={p.id}
+                className="z-proj-card"
                 tabIndex={0}
                 role="button"
-                aria-label={`${featured.title} — view project details`}
-                onClick={() => setOpenId(featured.id)}
+                aria-label={`${p.title} — view details`}
+                onClick={() => setOpenId(p.id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    setOpenId(featured.id);
+                    setOpenId(p.id);
                   }
                 }}
               >
-                <div className="proj-featured-media">
-                  <Visual p={featured} />
+                <div className="z-proj-media">
+                  <Visual p={p} />
+                  {p.sample && <span className="z-proj-badge">Sample</span>}
                 </div>
-                <div className="proj-featured-scrim" aria-hidden="true" />
-                <div className="proj-featured-body">
-                  <div className="proj-meta-row">
-                    <span className="proj-dot" aria-hidden="true" />
-                    <span>{featured.catLabel}</span>
-                    {featured.sample && <span>· SAMPLE</span>}
+                <div className="z-proj-body">
+                  <span className="z-proj-cat">{p.catLabel}</span>
+                  <h3>{p.title}</h3>
+                  <p>{p.tagline}</p>
+                  {Array.isArray(p.stack) && p.stack.length > 0 && (
+                    <div className="z-proj-tags">
+                      {p.stack.slice(0, 4).map((t, ti) => (
+                        <span key={`${t}-${ti}`}>{t}</span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="z-proj-more">
+                    <span className="z-link">
+                      {data?.viewMoreLabel || "View details"} <span aria-hidden="true">›</span>
+                    </span>
                   </div>
-                  <h3>{featured.title}</h3>
-                  <p>{featured.tagline}</p>
-                  <span className="proj-read-more">
-                    {data?.viewMoreLabel || "View project"} →
-                  </span>
                 </div>
               </article>
-
-              {/* Right: Hairline-separated compact stacked feed */}
-              <div className="proj-feed-list" role="list">
-                {filtered.map((p, idx) => {
-                  const isSelected = featured?.id === p.id;
-                  return (
-                    <div
-                      key={p.id}
-                      role="listitem"
-                      tabIndex={0}
-                      className={`proj-feed-row${isSelected ? " selected" : ""}`}
-                      onMouseEnter={() => setSelectedId(p.id)}
-                      onClick={() => setOpenId(p.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setOpenId(p.id);
-                        }
-                      }}
-                    >
-                      <div className="proj-feed-meta">
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                          <span className="proj-dot" aria-hidden="true" />
-                          <span>{String(idx + 1).padStart(2, "0")} · {p.catLabel}</span>
-                        </span>
-                        <span className="proj-feed-tag">
-                          {idx === 0 ? "FEATURED" : p.cat.toUpperCase()}
-                        </span>
-                      </div>
-                      <h4>{p.title}</h4>
-                      <p>{p.tagline}</p>
-                      <div className="proj-feed-foot">
-                        <div className="proj-stack-inline">
-                          {(p.stack || []).slice(0, 4).map((t, ti) => (
-                            <span key={`${t}-${ti}`}>{t}</span>
-                          ))}
-                        </div>
-                        <span style={{ font: "400 10.5px/1 var(--mono)", color: "var(--accent)", letterSpacing: "0.1em" }}>
-                          INSPECT ↗
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Sharp architectural detail modal */}
       <dialog
         id="projModal"
         aria-label="Project details"
-        data-lenis-prevent=""
         ref={dialog}
-        onClose={() => setOpenId(null)}
+        onClose={() => {
+          setOpenId(null);
+          onClearExternalOpen?.();
+        }}
         onClick={(e) => {
           if (e.target === dialog.current) close();
         }}
@@ -185,8 +150,7 @@ export default function Projects({ data = DEFAULT_CONTENT.projects }) {
                 <Visual p={current} />
               </div>
               <div className="pm-body">
-                <div className="kicker" style={{ marginBottom: 10 }}>
-                  <span className="br">[</span> {current.cat.toUpperCase()} <span className="br">]</span>{" "}
+                <div className="z-eyebrow" style={{ color: "var(--blue)", marginBottom: 6 }}>
                   {current.catLabel}
                 </div>
                 <h3>{current.title}</h3>
@@ -198,18 +162,20 @@ export default function Projects({ data = DEFAULT_CONTENT.projects }) {
                     ))}
                   </ul>
                 )}
-                <div className="pm-tags">
-                  {(current.stack || []).map((t, i) => (
-                    <span key={`${t}-${i}`}>{t}</span>
-                  ))}
-                </div>
+                {Array.isArray(current.stack) && current.stack.length > 0 && (
+                  <div className="z-proj-tags">
+                    {current.stack.map((t, i) => (
+                      <span key={`${t}-${i}`}>{t}</span>
+                    ))}
+                  </div>
+                )}
                 <div className="pm-ctas">
-                  <a className="btn-sharp accent" href="#contact" onClick={close}>
-                    {data?.ctaLabel || "Start a similar project"}
+                  <a className="z-btn red" href="#contact" onClick={close}>
+                    {data?.ctaLabel || "Start a similar project"} <span aria-hidden="true">›</span>
                   </a>
                   {current.url && (
                     <a
-                      className="btn-sharp outline-dark"
+                      className="z-btn blue-outline"
                       href={current.url}
                       target="_blank"
                       rel="noopener noreferrer"

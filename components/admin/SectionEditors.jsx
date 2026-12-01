@@ -233,13 +233,13 @@ export function MetaEditor({ data, onChange, onUploadFile, mediaAssets }) {
 export function ThemeEditor({ data, onChange }) {
   const set = (key, val) => onChange({ ...data, [key]: val });
   const palette = [
-    ["bg", "Dark Obsidian Canvas (--bg)"],
-    ["paper", "Warm Alabaster Light Canvas (--paper)"],
-    ["accent", "Aerospace Terracotta Accent (--accent)"],
-    ["soft", "Elevated Dark Surface / Dock (--soft)"],
-    ["ink", "Primary Text on Light (--ink)"],
-    ["muted", "Muted Copy on Light (--muted)"],
-    ["gold", "Atmospheric Slate Accent (--gold)"],
+    ["bg", "Hero & Soft Canvas (--bg)"],
+    ["paper", "Pure White Surface (--paper)"],
+    ["accent", "Primary Crimson CTA (--accent)"],
+    ["soft", "Soft Grey Band Surface (--soft)"],
+    ["ink", "Primary Ink (--ink)"],
+    ["muted", "Muted Body Copy (--muted)"],
+    ["gold", "Suite Banner Yellow (--gold)"],
   ];
 
   return (

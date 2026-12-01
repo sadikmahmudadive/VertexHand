@@ -1,117 +1,84 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
-function splitBrandName(name) {
-  const clean = (name || "VertexHand").trim();
-  if (clean.includes(" ")) {
-    const parts = clean.split(/\s+/);
-    return [parts[0].toLowerCase(), parts.slice(1).join(" ").toLowerCase()];
-  }
-  const camel = clean.replace(/([a-z])([A-Z])/g, "$1 $2").split(" ");
-  if (camel.length > 1) return [camel[0].toLowerCase(), camel.slice(1).join("").toLowerCase()];
-  return [clean.toLowerCase(), "studio"];
-}
-
 export default function Nav({ data = DEFAULT_CONTENT.nav, meta = DEFAULT_CONTENT.meta }) {
-  const [hidden, setHidden] = useState(false);
-  const [lightTheme, setLightTheme] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const lastY = useRef(0);
 
   useEffect(() => {
-    const sync = () => {
-      const y = window.scrollY;
-      // Headroom: hide when scrolling down past hero top, reveal on upward scroll
-      if (y < 90) {
-        setHidden(false);
-      } else if (y > lastY.current + 8) {
-        setHidden(true);
-        setDrawerOpen(false);
-      } else if (y < lastY.current - 6) {
-        setHidden(false);
-      }
-      lastY.current = y;
-
-      // Detect whether the section currently behind the navbar center is light or dark
-      const probeY = 38;
-      const bands = document.querySelectorAll("[data-nav-theme]");
-      let theme = "dark";
-      for (const el of bands) {
-        const r = el.getBoundingClientRect();
-        if (r.top <= probeY && r.bottom > probeY) {
-          theme = el.getAttribute("data-nav-theme") || "dark";
-        }
-      }
-      setLightTheme(theme === "light");
+    const onScroll = () => {
+      setScrolledPastHero(window.scrollY > 380);
     };
-
-    window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync, { passive: true });
-    sync();
-    return () => {
-      window.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
-    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const links = Array.isArray(data?.links) ? data.links : [];
-  const [brandTop, brandBottom] = splitBrandName(meta?.brandName);
-  const logoSrc = lightTheme
-    ? meta?.logoDark || "/assets/vertexhand-dark.png"
-    : meta?.logoLight || meta?.logoDark || "/assets/vertexhand-white.png";
+  const secondaryCta =
+    data?.secondaryCta?.label &&
+    data.secondaryCta.href !== "/admin" &&
+    data.secondaryCta.label.trim().toLowerCase() !== "admin"
+      ? data.secondaryCta
+      : null;
+  const logoSrc = meta?.logoDark || meta?.logoLight || "/assets/vertexhand-dark.png";
+  const brandName = meta?.brandName || "VertexHand";
 
   return (
     <>
-      <nav
-        id="brandnav"
-        className={`${hidden ? "nav-hidden " : ""}${lightTheme ? "theme-light" : "theme-dark"}`}
-        aria-label="Primary navigation"
-      >
-        <a
-          className="nav-emblem"
-          href="#top"
-          aria-label={`${meta?.brandName || "VertexHand"} home`}
-        >
-          <img src={logoSrc} alt="" width="20" height="20" />
-        </a>
+      <header className="z-nav" id="brandnav">
+        <div className="container z-nav-inner">
+          <div className="z-nav-left">
+            <a className="z-brand" href="#top" aria-label={`${brandName} home`}>
+              <img src={logoSrc} alt="" width="28" height="28" />
+              <span>{brandName}</span>
+            </a>
 
-        <div className="nav-capsule">
-          <div className="nav-links">
-            {links.map((link, i) => (
-              <a key={`${link.href}-${i}`} href={link.href}>
-                {link.label}
-              </a>
-            ))}
-            {data?.secondaryCta?.label && (
-              <a href={data.secondaryCta.href || "#stack"}>
-                {data.secondaryCta.label}
+            <nav className="z-nav-links" aria-label="Primary navigation">
+              {links.map((link, i) => (
+                <a key={`${link.href}-${i}`} href={link.href}>
+                  {link.label}
+                </a>
+              ))}
+              {secondaryCta && (
+                <a href={secondaryCta.href || "#stack"}>
+                  {secondaryCta.label}
+                </a>
+              )}
+            </nav>
+          </div>
+
+          <div className="z-nav-right">
+            <a className="z-nav-signin" href="/admin">
+              Admin
+            </a>
+            {data?.primaryCta?.label && (
+              <a
+                className={`z-btn sm ${scrolledPastHero ? "red" : "red-outline"}`}
+                href={data.primaryCta.href || "#contact"}
+              >
+                {data.primaryCta.label}
               </a>
             )}
+            <button
+              type="button"
+              className="z-menu-btn"
+              aria-expanded={drawerOpen}
+              aria-label="Toggle menu"
+              onClick={() => setDrawerOpen((v) => !v)}
+            >
+              {drawerOpen ? "Close ×" : "Menu ☰"}
+            </button>
           </div>
-          <button
-            type="button"
-            className="nav-mobile-toggle"
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen((v) => !v)}
-          >
-            {drawerOpen ? "Close ×" : "Menu ☰"}
-          </button>
-          {data?.primaryCta?.label && (
-            <a className="nav-cta-flush" href={data.primaryCta.href || "#contact"}>
-              {data.primaryCta.label}
-            </a>
-          )}
         </div>
+      </header>
 
-        <a className="nav-wordmark" href="#top" aria-label={meta?.brandName || "VertexHand"}>
-          <span>{brandTop}</span>
-          <span>{brandBottom}</span>
-        </a>
-      </nav>
-
-      <div className={`nav-mobile-drawer${drawerOpen ? " open" : ""}`}>
+      <nav
+        className={`z-mobile-drawer${drawerOpen ? " open" : ""}`}
+        aria-label="Mobile navigation"
+      >
         {links.map((link, i) => (
           <a
             key={`${link.href}-${i}`}
@@ -121,15 +88,18 @@ export default function Nav({ data = DEFAULT_CONTENT.nav, meta = DEFAULT_CONTENT
             {link.label}
           </a>
         ))}
-        {data?.secondaryCta?.label && (
+        {secondaryCta && (
           <a
-            href={data.secondaryCta.href || "#stack"}
+            href={secondaryCta.href || "#stack"}
             onClick={() => setDrawerOpen(false)}
           >
-            {data.secondaryCta.label}
+            {secondaryCta.label}
           </a>
         )}
-      </div>
+        <a href="/admin" onClick={() => setDrawerOpen(false)}>
+          Admin Portal
+        </a>
+      </nav>
     </>
   );
 }

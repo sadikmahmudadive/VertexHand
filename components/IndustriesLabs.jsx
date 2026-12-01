@@ -1,11 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import SplitHeading from "./SplitHeading";
 
-/* Industries Matrix + VertexHand Labs Interactive Tools & Insights
-   Adopted from the VertexHand product-led & service-led blueprint and styled
-   in the Swiss architectural obsidian / alabaster / terracotta design system. */
+/* Industries Matrix (#FFFFFF) + VertexHand Labs Interactive Tools & Insights (#F5F7FA)
+   Clean, high-contrast Zoho-inspired enterprise styling. */
 
 const INDUSTRIES = [
   { name: "E-commerce & F-commerce", desc: "Order, inventory, courier and sales automation.", solution: "FBecommerce" },
@@ -52,7 +50,6 @@ export default function IndustriesLabs() {
   const [tab, setTab] = useState("roi");
   const [activeInsight, setActiveInsight] = useState(null);
 
-  // 1. ROI Calculator state
   const [roi, setRoi] = useState({
     employees: 10,
     salary: 20000,
@@ -62,14 +59,12 @@ export default function IndustriesLabs() {
     fee: 3000,
   });
 
-  // 2. Cost Estimator state
   const [cost, setCost] = useState({
     base: "E-commerce platform",
     complexity: "Standard",
     extras: ["Admin panel", "Payment integration"],
   });
 
-  // 3. E-commerce Profit state
   const [profit, setProfit] = useState({
     price: 1500,
     cost: 700,
@@ -79,7 +74,6 @@ export default function IndustriesLabs() {
     orders: 100,
   });
 
-  // 4. Requirement Builder state
   const [req, setReq] = useState({
     name: "",
     email: "",
@@ -111,7 +105,9 @@ export default function IndustriesLabs() {
       "AI automation": 90000,
     };
     const compMap = { Basic: 1, Standard: 1.5, Advanced: 2.4 };
-    const est = (baseMap[cost.base] || 120000) * (compMap[cost.complexity] || 1.5) + cost.extras.length * 25000;
+    const est =
+      (baseMap[cost.base] || 120000) * (compMap[cost.complexity] || 1.5) +
+      cost.extras.length * 25000;
     return { low: est * 0.8, high: est * 1.2 };
   }, [cost]);
 
@@ -181,28 +177,31 @@ Suggested Delivery Approach:
 
   return (
     <>
-      {/* ── Industries Matrix (Warm Alabaster) ── */}
-      <section className="ind-light band-light" id="industries" data-nav-theme="light">
+      {/* ── Industries Matrix (#FFFFFF) ── */}
+      <section className="z-ind-band" id="industries" aria-labelledby="industries-heading">
         <div className="container">
-          <div className="sec-intro-split">
+          <div className="z-sec-head">
             <div>
-              <div className="kicker">
-                <span className="br">[</span> 4.5 <span className="br">]</span> INDUSTRIES
-              </div>
-              <SplitHeading lines={["Built around", "your industry."]} className="h2-editorial split" />
+              <div className="z-eyebrow">Industries We Serve</div>
+              <h2 className="z-h2" id="industries-heading">
+                Built around your industry.
+              </h2>
+              <p className="z-sub">
+                Technology ecosystems tailored to how each sector operates — from
+                high-volume F-commerce and RMG factories to clinics, schools, and pet care.
+              </p>
             </div>
-            <p data-reveal="">
-              Technology ecosystems tailored to how each sector operates — from high-volume
-              F-commerce and RMG factories to clinics, schools and pet care.
-            </p>
+            <a className="z-link" href="#labs">
+              Scope your solution <span aria-hidden="true">›</span>
+            </a>
           </div>
 
-          <div className="ind-matrix" role="list">
+          <div className="z-ind-grid" role="list">
             {INDUSTRIES.map((ind, idx) => (
-              <article className="ind-cell" role="listitem" data-reveal="" key={ind.name}>
-                <div className="ind-cell-top">
-                  <span className="ind-idx">{String(idx + 1).padStart(2, "0")}</span>
-                  <span className="ind-sol">{ind.solution}</span>
+              <article className="z-ind-cell" role="listitem" key={ind.name}>
+                <div className="z-ind-top">
+                  <span className="z-ind-num">{String(idx + 1).padStart(2, "0")}</span>
+                  <span className="z-ind-tag">{ind.solution}</span>
                 </div>
                 <h3>{ind.name}</h3>
                 <p>{ind.desc}</p>
@@ -212,23 +211,23 @@ Suggested Delivery Approach:
         </div>
       </section>
 
-      {/* ── VertexHand Labs: Interactive Calculators & Requirement Builder (Deep Obsidian) ── */}
-      <section className="labs-dark band-dark" id="labs" data-nav-theme="dark">
+      {/* ── VertexHand Labs: Interactive Calculators & Insights (#F5F7FA) ── */}
+      <section className="z-labs-band" id="labs" aria-labelledby="labs-heading">
         <div className="container">
-          <div className="sec-intro-split">
+          <div className="z-sec-head">
             <div>
-              <div className="kicker">
-                <span className="br">[</span> 4.8 <span className="br">]</span> VERTEXHAND LABS
-              </div>
-              <SplitHeading lines={["Estimate value &", "scope your build."]} className="h2-editorial split" />
+              <div className="z-eyebrow">VertexHand Labs</div>
+              <h2 className="z-h2" id="labs-heading">
+                Estimate value &amp; scope your build.
+              </h2>
+              <p className="z-sub">
+                Model automation ROI, estimate software investment, check e-commerce unit
+                economics, or generate a structured project requirement brief instantly.
+              </p>
             </div>
-            <p data-reveal="">
-              Model automation ROI, estimate software investment, check e-commerce unit
-              economics, or generate a structured project requirement brief instantly.
-            </p>
           </div>
 
-          <div className="labs-tabs" role="tablist" aria-label="Business planning tools">
+          <div className="z-labs-tabs" role="tablist" aria-label="Business planning tools">
             {[
               ["roi", "01 · Automation ROI"],
               ["cost", "02 · Investment Estimator"],
@@ -240,7 +239,7 @@ Suggested Delivery Approach:
                 type="button"
                 role="tab"
                 aria-selected={tab === id}
-                className={`labs-tab${tab === id ? " on" : ""}`}
+                className={`z-labs-tab${tab === id ? " on" : ""}`}
                 onClick={() => setTab(id)}
               >
                 {label}
@@ -248,10 +247,10 @@ Suggested Delivery Approach:
             ))}
           </div>
 
-          <div className="labs-panel">
+          <div className="z-labs-panel">
             {tab === "roi" && (
-              <div className="labs-grid">
-                <div className="labs-form-grid">
+              <div className="z-labs-grid">
+                <div className="z-labs-form">
                   {[
                     ["Employees", "employees", 1, 500],
                     ["Avg. Salary (BDT/mo)", "salary", 0, 1000000],
@@ -260,7 +259,7 @@ Suggested Delivery Approach:
                     ["Initial Investment (BDT)", "initial", 0, 50000000],
                     ["Monthly Running Cost (BDT)", "fee", 0, 500000],
                   ].map(([lbl, key, min, max]) => (
-                    <label className="labs-field" key={key}>
+                    <label className="z-labs-field" key={key}>
                       <span>{lbl}</span>
                       <input
                         type="number"
@@ -268,57 +267,69 @@ Suggested Delivery Approach:
                         max={max}
                         value={roi[key]}
                         onChange={(e) =>
-                          setRoi((p) => ({ ...p, [key]: Math.max(min, Math.min(max, Number(e.target.value) || 0)) }))
+                          setRoi((p) => ({
+                            ...p,
+                            [key]: Math.max(min, Math.min(max, Number(e.target.value) || 0)),
+                          }))
                         }
                       />
                     </label>
                   ))}
                 </div>
-                <div className="labs-output">
-                  <div className="labs-kpi-grid">
-                    <div className="labs-kpi">
-                      <span>HOURS SAVED / MONTH</span>
+                <div className="z-labs-output">
+                  <div className="z-kpi-grid">
+                    <div className="z-kpi">
+                      <span>Hours saved / month</span>
                       <strong>{fmt(roiStats.hours)} h</strong>
                     </div>
-                    <div className="labs-kpi">
-                      <span>NET CAPACITY VALUE / MO</span>
+                    <div className="z-kpi">
+                      <span>Net capacity value / mo</span>
                       <strong>৳{fmt(roiStats.net)}</strong>
                     </div>
-                    <div className="labs-kpi">
-                      <span>YEAR-1 NET IMPACT</span>
+                    <div className="z-kpi">
+                      <span>Year-1 net impact</span>
                       <strong>৳{fmt(roiStats.annual)}</strong>
                     </div>
-                    <div className="labs-kpi">
-                      <span>INDICATIVE PAYBACK</span>
-                      <strong className="accent-txt">{roiStats.payback}</strong>
+                    <div className="z-kpi">
+                      <span>Indicative payback</span>
+                      <strong className="red-txt">{roiStats.payback}</strong>
                     </div>
                   </div>
-                  <p className="labs-note">
-                    Calculated on 22 working days/month (8 hrs/day). Indicative operational capacity value — schedule a discovery call for a verified workflow audit.
+                  <p className="z-labs-note">
+                    Calculated on 22 working days/month (8 hrs/day). Indicative operational
+                    capacity value — schedule a discovery call for a verified workflow audit.
                   </p>
-                  <a className="btn-sharp accent" href="#contact">
-                    Discuss automation roadmap
-                  </a>
+                  <div>
+                    <a className="z-btn red" href="#contact">
+                      Discuss automation roadmap <span aria-hidden="true">›</span>
+                    </a>
+                  </div>
                 </div>
               </div>
             )}
 
             {tab === "cost" && (
-              <div className="labs-grid">
-                <div className="labs-stack">
-                  <div className="labs-form-grid">
-                    <label className="labs-field">
+              <div className="z-labs-grid">
+                <div className="z-labs-stack">
+                  <div className="z-labs-form">
+                    <label className="z-labs-field">
                       <span>Project Type</span>
                       <select
                         value={cost.base}
                         onChange={(e) => setCost((p) => ({ ...p, base: e.target.value }))}
                       >
-                        {["Corporate website", "E-commerce platform", "ERP / HRM", "Mobile application", "AI automation"].map((opt) => (
+                        {[
+                          "Corporate website",
+                          "E-commerce platform",
+                          "ERP / HRM",
+                          "Mobile application",
+                          "AI automation",
+                        ].map((opt) => (
                           <option key={opt}>{opt}</option>
                         ))}
                       </select>
                     </label>
-                    <label className="labs-field">
+                    <label className="z-labs-field">
                       <span>Complexity Tier</span>
                       <select
                         value={cost.complexity}
@@ -330,47 +341,58 @@ Suggested Delivery Approach:
                       </select>
                     </label>
                   </div>
-                  <div className="labs-field">
+                  <div className="z-labs-field">
                     <span>Optional Capabilities</span>
-                    <div className="labs-checks">
-                      {["Admin panel", "Payment integration", "AI assistant", "Mobile app", "API integrations", "Multi-language"].map((item) => (
+                    <div className="z-labs-checks">
+                      {[
+                        "Admin panel",
+                        "Payment integration",
+                        "AI assistant",
+                        "Mobile app",
+                        "API integrations",
+                        "Multi-language",
+                      ].map((item) => (
                         <button
                           key={item}
                           type="button"
-                          className={`labs-check-btn${cost.extras.includes(item) ? " on" : ""}`}
+                          className={`z-check-chip${cost.extras.includes(item) ? " on" : ""}`}
                           onClick={() => toggleExtra(item)}
                         >
-                          {cost.extras.includes(item) ? "■ " : "□ "}
+                          {cost.extras.includes(item) ? "✓ " : "+ "}
                           {item}
                         </button>
                       ))}
                     </div>
                   </div>
                 </div>
-                <div className="labs-output">
-                  <div className="labs-kpi">
-                    <span>INDICATIVE INVESTMENT RANGE (BDT)</span>
-                    <strong className="accent-txt">
+                <div className="z-labs-output">
+                  <div className="z-kpi">
+                    <span>Indicative investment range (BDT)</span>
+                    <strong className="red-txt">
                       ৳{fmt(costStats.low)} – ৳{fmt(costStats.high)}
                     </strong>
                   </div>
-                  <p className="labs-note">
-                    Illustrative planning range based on {cost.base} ({cost.complexity}) with {cost.extras.length} selected capability module(s). Final quotation follows discovery.
+                  <p className="z-labs-note">
+                    Illustrative planning range based on {cost.base} ({cost.complexity}) with{" "}
+                    {cost.extras.length} selected capability module(s). Final quotation follows
+                    discovery.
                   </p>
-                  <button
-                    type="button"
-                    className="btn-sharp accent"
-                    onClick={() => setTab("brief")}
-                  >
-                    Build formal requirement brief →
-                  </button>
+                  <div>
+                    <button
+                      type="button"
+                      className="z-btn red"
+                      onClick={() => setTab("brief")}
+                    >
+                      Build formal requirement brief <span aria-hidden="true">›</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
 
             {tab === "profit" && (
-              <div className="labs-grid">
-                <div className="labs-form-grid">
+              <div className="z-labs-grid">
+                <div className="z-labs-form">
                   {[
                     ["Selling Price (BDT)", "price"],
                     ["Product Cost (BDT)", "cost"],
@@ -379,49 +401,55 @@ Suggested Delivery Approach:
                     ["Other Cost / Order", "other"],
                     ["Monthly Orders", "orders"],
                   ].map(([lbl, key]) => (
-                    <label className="labs-field" key={key}>
+                    <label className="z-labs-field" key={key}>
                       <span>{lbl}</span>
                       <input
                         type="number"
                         min={0}
                         value={profit[key]}
                         onChange={(e) =>
-                          setProfit((p) => ({ ...p, [key]: Math.max(0, Number(e.target.value) || 0) }))
+                          setProfit((p) => ({
+                            ...p,
+                            [key]: Math.max(0, Number(e.target.value) || 0),
+                          }))
                         }
                       />
                     </label>
                   ))}
                 </div>
-                <div className="labs-output">
-                  <div className="labs-kpi-grid">
-                    <div className="labs-kpi">
-                      <span>PROFIT / ORDER</span>
+                <div className="z-labs-output">
+                  <div className="z-kpi-grid">
+                    <div className="z-kpi">
+                      <span>Profit / Order</span>
                       <strong>৳{fmt(profitStats.perOrder)}</strong>
                     </div>
-                    <div className="labs-kpi">
-                      <span>CONTRIBUTION MARGIN</span>
-                      <strong className="accent-txt">{profitStats.margin}%</strong>
+                    <div className="z-kpi">
+                      <span>Contribution Margin</span>
+                      <strong className="red-txt">{profitStats.margin}%</strong>
                     </div>
-                    <div className="labs-kpi" style={{ gridColumn: "1 / -1" }}>
-                      <span>MONTHLY CONTRIBUTION</span>
+                    <div className="z-kpi" style={{ gridColumn: "1 / -1" }}>
+                      <span>Monthly Contribution</span>
                       <strong>৳{fmt(profitStats.monthly)}</strong>
                     </div>
                   </div>
-                  <p className="labs-note">
-                    Before fixed overhead, tax and return rates. Track real per-order profit and courier COD automatically with FBecommerce.
+                  <p className="z-labs-note">
+                    Before fixed overhead, tax, and return rates. Track real per-order profit
+                    and courier COD automatically with FBecommerce.
                   </p>
-                  <a className="btn-sharp accent" href="#projects">
-                    Explore FBecommerce
-                  </a>
+                  <div>
+                    <a className="z-btn red" href="#projects">
+                      Explore FBecommerce <span aria-hidden="true">›</span>
+                    </a>
+                  </div>
                 </div>
               </div>
             )}
 
             {tab === "brief" && (
-              <form className="labs-grid" onSubmit={generateBrief}>
-                <div className="labs-stack">
-                  <div className="labs-form-grid">
-                    <label className="labs-field">
+              <form className="z-labs-grid" onSubmit={generateBrief}>
+                <div className="z-labs-stack">
+                  <div className="z-labs-form">
+                    <label className="z-labs-field">
                       <span>Your Name</span>
                       <input
                         required
@@ -430,7 +458,7 @@ Suggested Delivery Approach:
                         onChange={(e) => setReq((p) => ({ ...p, name: e.target.value }))}
                       />
                     </label>
-                    <label className="labs-field">
+                    <label className="z-labs-field">
                       <span>Email</span>
                       <input
                         required
@@ -440,7 +468,7 @@ Suggested Delivery Approach:
                         onChange={(e) => setReq((p) => ({ ...p, email: e.target.value }))}
                       />
                     </label>
-                    <label className="labs-field">
+                    <label className="z-labs-field">
                       <span>Company</span>
                       <input
                         placeholder="Company name"
@@ -448,29 +476,42 @@ Suggested Delivery Approach:
                         onChange={(e) => setReq((p) => ({ ...p, company: e.target.value }))}
                       />
                     </label>
-                    <label className="labs-field">
+                    <label className="z-labs-field">
                       <span>Project Type</span>
                       <select
                         value={req.type}
                         onChange={(e) => setReq((p) => ({ ...p, type: e.target.value }))}
                       >
-                        {["Custom ERP", "E-commerce platform", "HRM software", "Mobile application", "AI automation", "Corporate website"].map((o) => (
+                        {[
+                          "Custom ERP",
+                          "E-commerce platform",
+                          "HRM software",
+                          "Mobile application",
+                          "AI automation",
+                          "Corporate website",
+                        ].map((o) => (
                           <option key={o}>{o}</option>
                         ))}
                       </select>
                     </label>
-                    <label className="labs-field">
+                    <label className="z-labs-field">
                       <span>Budget (BDT)</span>
                       <select
                         value={req.budget}
                         onChange={(e) => setReq((p) => ({ ...p, budget: e.target.value }))}
                       >
-                        {["To be discussed", "50,000–100,000", "100,000–300,000", "300,000–1,000,000", "1,000,000+"].map((o) => (
+                        {[
+                          "To be discussed",
+                          "50,000–100,000",
+                          "100,000–300,000",
+                          "300,000–1,000,000",
+                          "1,000,000+",
+                        ].map((o) => (
                           <option key={o}>{o}</option>
                         ))}
                       </select>
                     </label>
-                    <label className="labs-field">
+                    <label className="z-labs-field">
                       <span>Target Timeline</span>
                       <select
                         value={req.timeline}
@@ -483,24 +524,34 @@ Suggested Delivery Approach:
                     </label>
                   </div>
 
-                  <div className="labs-field">
+                  <div className="z-labs-field">
                     <span>Core Modules</span>
-                    <div className="labs-checks">
-                      {["Accounts", "Inventory", "CRM", "HRM", "Sales", "AI automation", "Analytics", "Mobile app", "API integration"].map((m) => (
+                    <div className="z-labs-checks">
+                      {[
+                        "Accounts",
+                        "Inventory",
+                        "CRM",
+                        "HRM",
+                        "Sales",
+                        "AI automation",
+                        "Analytics",
+                        "Mobile app",
+                        "API integration",
+                      ].map((m) => (
                         <button
                           key={m}
                           type="button"
-                          className={`labs-check-btn${req.modules.includes(m) ? " on" : ""}`}
+                          className={`z-check-chip${req.modules.includes(m) ? " on" : ""}`}
                           onClick={() => toggleModule(m)}
                         >
-                          {req.modules.includes(m) ? "■ " : "□ "}
+                          {req.modules.includes(m) ? "✓ " : "+ "}
                           {m}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  <label className="labs-field">
+                  <label className="z-labs-field">
                     <span>Business Problem &amp; Goals</span>
                     <textarea
                       required
@@ -511,26 +562,35 @@ Suggested Delivery Approach:
                     />
                   </label>
 
-                  <button type="submit" className="btn-sharp accent">
-                    Generate requirement brief ✦
-                  </button>
+                  <div>
+                    <button type="submit" className="z-btn red">
+                      Generate requirement brief <span aria-hidden="true">›</span>
+                    </button>
+                  </div>
                 </div>
 
-                <div className="labs-output">
-                  <div className="kicker" style={{ marginBottom: 10 }}>
-                    <span className="br">[</span> BRIEF PREVIEW <span className="br">]</span>
+                <div className="z-labs-output">
+                  <div className="z-eyebrow" style={{ marginBottom: 0 }}>
+                    Brief Preview
                   </div>
-                  <pre className="labs-brief-code">
-                    {briefText || "Complete the fields on the left and click Generate requirement brief to preview your structured project roadmap."}
+                  <pre className="z-brief-pre">
+                    {briefText ||
+                      "Complete the fields on the left and click Generate requirement brief to preview your structured project roadmap."}
                   </pre>
                   {briefText && (
-                    <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
-                      <button type="button" className="btn-sharp outline-dark" onClick={downloadBrief}>
+                    <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        className="z-btn blue-outline sm"
+                        onClick={downloadBrief}
+                      >
                         Download .txt
                       </button>
                       <a
-                        className="btn-sharp accent"
-                        href={`mailto:hello@vertexhand.com?subject=${encodeURIComponent(`Project Brief: ${req.type}`)}&body=${encodeURIComponent(briefText)}`}
+                        className="z-btn red sm"
+                        href={`mailto:hello@vertexhand.com?subject=${encodeURIComponent(
+                          `Project Brief: ${req.type}`,
+                        )}&body=${encodeURIComponent(briefText)}`}
                       >
                         Email brief to VertexHand ↗
                       </a>
@@ -541,21 +601,20 @@ Suggested Delivery Approach:
             )}
           </div>
 
-          {/* Insights Strip */}
-          <div className="insights-block">
-            <div className="kicker" style={{ marginBottom: 20 }}>
-              <span className="br">[</span> INSIGHTS <span className="br">]</span> ENGINEERING PERSPECTIVES
-            </div>
-            <div className="insights-grid">
+          <div style={{ marginTop: 48 }}>
+            <div className="z-eyebrow">Engineering Perspectives &amp; Insights</div>
+            <div className="z-insights-grid">
               {INSIGHTS.map((art, i) => (
                 <article
                   key={art.id}
-                  className={`insight-card${activeInsight === art.id ? " open" : ""}`}
+                  className="z-insight-card"
                   onClick={() => setActiveInsight(activeInsight === art.id ? null : art.id)}
                 >
-                  <div className="insight-meta">
-                    <span>0{i + 1} · {art.category}</span>
-                    <span>{activeInsight === art.id ? "CLOSE −" : "READ +"}</span>
+                  <div className="z-insight-top">
+                    <span>
+                      0{i + 1} · {art.category}
+                    </span>
+                    <span>{activeInsight === art.id ? "Close −" : "Read +"}</span>
                   </div>
                   <h3>{art.title}</h3>
                   <p>{activeInsight === art.id ? art.body : art.summary}</p>

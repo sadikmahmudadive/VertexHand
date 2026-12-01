@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/* Guided Vertex AI Discovery Assistant Modal
-   Styled in VertexHand's sharp obsidian & burnt-terracotta console aesthetic. */
+/* Guided Vertex AI Discovery Assistant Modal — clean light enterprise cobalt/white styling. */
 
 const QUICK_PROMPTS = [
   "I manage an online shop",
@@ -22,7 +21,7 @@ function getReply(input) {
     return "VertexHand HRM is built for SMEs, factories and enterprise teams — covering employee profiles, attendance, leave approvals, payroll and HR analytics. Jump to Products (#projects) or generate a tailored brief in Labs (#labs).";
   }
   if (/pet|vet|পোষা/.test(q)) {
-    return "PetMaya is our live digital pet-care ecosystem — uniting pet profiles, vet booking, AI symptom triage, dispensary orders and live GPS tracking. Click PetMaya in the Projects section to explore the live platform.";
+    return "PetMaya is our live digital pet-care ecosystem — uniting pet profiles, vet booking, AI symptom triage, dispensary orders and live GPS tracking. Click PetMaya in the Products section to explore the live platform.";
   }
   if (/erp|account|inventory|manufactur|stock|rmg|textile|হিসাব/.test(q)) {
     return "Consider a custom ERP engineered like Mustakim Globals ERP — centralized accounts, party ledgers, multi-location inventory, sales, returns and role-based audit trails. Use the Requirement Builder in Labs (#labs) to map your modules.";
@@ -82,7 +81,7 @@ export default function VertexAiModal() {
         onClick={() => setOpen(true)}
       >
         <span className="vai-dot" aria-hidden="true" />
-        <span>ASK VERTEX AI</span>
+        <span>Ask Vertex AI</span>
       </button>
 
       {open && (
@@ -91,7 +90,6 @@ export default function VertexAiModal() {
           role="dialog"
           aria-modal="true"
           aria-label="Vertex AI Discovery Assistant"
-          data-lenis-prevent=""
           onClick={(e) => {
             if (e.target === e.currentTarget) setOpen(false);
           }}
@@ -99,10 +97,10 @@ export default function VertexAiModal() {
           <div className="vai-modal">
             <div className="vai-head">
               <div>
-                <div className="kicker" style={{ marginBottom: 4 }}>
-                  <span className="br">[</span> VERTEX AI <span className="br">]</span> GUIDED DISCOVERY
+                <div className="z-eyebrow" style={{ color: "var(--blue)", marginBottom: 4 }}>
+                  Vertex AI · Guided Discovery
                 </div>
-                <strong style={{ fontSize: 15, fontWeight: 400 }}>
+                <strong style={{ fontSize: 15, fontWeight: 500 }}>
                   Explore products, architecture &amp; scoping
                 </strong>
               </div>
@@ -145,17 +143,17 @@ export default function VertexAiModal() {
                 placeholder="Describe your business challenge..."
                 aria-label="Message Vertex AI"
               />
-              <button type="submit" className="btn-sharp accent">
+              <button type="submit" className="z-btn red sm">
                 Send
               </button>
             </form>
 
             <div className="vai-foot">
               <a href="#labs" onClick={() => setOpen(false)}>
-                Open Labs &amp; Calculators →
+                Open Labs &amp; Calculators ›
               </a>
               <a href="#contact" onClick={() => setOpen(false)}>
-                Start a project ↗
+                Start a project ›
               </a>
             </div>
           </div>
