@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Year from "./Year";
 import { DEFAULT_CONTENT } from "@/lib/defaultContent";
+
+function footerHref(href) {
+  if (!href) return "/";
+  if (href.startsWith("#")) return `/${href}`;
+  return href;
+}
 
 /* Zoho-style Multi-Column Soft-Grey Upper Footer (#F3F5F8) + Deep Dark Copyright Strip (#0B0D17). */
 
@@ -39,7 +46,7 @@ export default function Footer({
         <div className="container">
           <div className="z-footer-cols">
             <div>
-              <a className="z-brand" href="#top">
+              <Link className="z-brand" href="/">
                 <img
                   src={meta?.logoDark || meta?.logoLight || "/assets/vertexhand-dark.png"}
                   alt=""
@@ -47,7 +54,7 @@ export default function Footer({
                   height="28"
                 />
                 <span>{brandName}</span>
-              </a>
+              </Link>
               {data?.description && <p className="z-footer-desc">{data.description}</p>}
             </div>
 
@@ -55,7 +62,7 @@ export default function Footer({
               <div key={`${col.heading}-${ci}`}>
                 <h4>{col.heading}</h4>
                 {(col.links || []).map((link, li) => (
-                  <a key={`${link.href}-${li}`} href={link.href}>
+                  <a key={`${link.href}-${li}`} href={footerHref(link.href)}>
                     {link.label}
                   </a>
                 ))}
@@ -68,11 +75,13 @@ export default function Footer({
             <span>·</span>
             <span>23.8103° N, 90.4125° E</span>
             <span>·</span>
-            <a href="#services">Capabilities</a>
+            <Link href="/suite">Suite</Link>
             <span>·</span>
-            <a href="#projects">Products</a>
+            <Link href="/#services">Capabilities</Link>
             <span>·</span>
-            <a href="#labs">Labs</a>
+            <Link href="/#projects">Products</Link>
+            <span>·</span>
+            <Link href="/#labs">Labs</Link>
           </div>
         </div>
       </div>

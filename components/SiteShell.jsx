@@ -61,7 +61,12 @@ export default function SiteShell({ initialContent }) {
         Skip to main content
       </a>
 
-      <Nav data={content.nav} meta={content.meta} />
+      <Nav
+        data={content.nav}
+        meta={content.meta}
+        content={content}
+        onSelectProject={(id) => setSelectedProjectId(id)}
+      />
 
       <main id="main-content">
         {/* 1. Light Hero + Floating Featured Products & Work Directory Card */}

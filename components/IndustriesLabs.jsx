@@ -11,6 +11,8 @@ const fmt = (n) => Math.round(n).toLocaleString("en-US");
 export default function IndustriesLabs({
   industriesData = DEFAULT_CONTENT.industries,
   labsData = DEFAULT_CONTENT.labs,
+  initialTab = "roi",
+  hideInsights = false,
 }) {
   const industries =
     Array.isArray(industriesData?.items) && industriesData.items.length
@@ -20,7 +22,7 @@ export default function IndustriesLabs({
     Array.isArray(labsData?.insights) && labsData.insights.length
       ? labsData.insights
       : DEFAULT_CONTENT.labs.insights;
-  const [tab, setTab] = useState("roi");
+  const [tab, setTab] = useState(initialTab);
   const [activeInsight, setActiveInsight] = useState(null);
 
   const [roi, setRoi] = useState({
@@ -573,6 +575,7 @@ Suggested Delivery Approach:
             )}
           </div>
 
+          {!hideInsights && (
           <div style={{ marginTop: 48 }}>
             <div className="z-eyebrow">
               {labsData?.insightsEyebrow || "Engineering Perspectives & Insights"}
@@ -597,6 +600,7 @@ Suggested Delivery Approach:
               ))}
             </div>
           </div>
+          )}
         </div>
       </section>
       )}
