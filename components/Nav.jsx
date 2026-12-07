@@ -61,12 +61,14 @@ export default function Nav({ data = DEFAULT_CONTENT.nav, meta = DEFAULT_CONTENT
             )}
             <button
               type="button"
-              className="z-menu-btn"
+              className={`z-menu-btn${drawerOpen ? " open" : ""}`}
               aria-expanded={drawerOpen}
-              aria-label="Toggle menu"
+              aria-label={drawerOpen ? "Close menu" : "Open menu"}
               onClick={() => setDrawerOpen((v) => !v)}
             >
-              {drawerOpen ? "Close ×" : "Menu ☰"}
+              <span className="z-bar" aria-hidden="true" />
+              <span className="z-bar" aria-hidden="true" />
+              <span className="z-bar" aria-hidden="true" />
             </button>
           </div>
         </div>
