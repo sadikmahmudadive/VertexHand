@@ -1526,3 +1526,68 @@ h1, h2, h3, h4 {
   color: var(--blue);
 }
 .vai-foot a:hover { text-decoration: underline; }
+
+/* ── Skeleton Loading System (Instant Streaming Placeholder UI) ── */
+@keyframes z-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.z-sk {
+  display: block;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #e8ecf2 25%,
+    #f3f5f9 50%,
+    #e8ecf2 75%
+  );
+  background-size: 200% 100%;
+  animation: z-shimmer 1.45s ease-in-out infinite;
+}
+.z-sk.soft {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.55) 25%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.55) 75%
+  );
+  background-size: 200% 100%;
+}
+.z-sk.gold {
+  background: linear-gradient(
+    90deg,
+    rgba(17, 17, 17, 0.08) 25%,
+    rgba(17, 17, 17, 0.15) 50%,
+    rgba(17, 17, 17, 0.08) 75%
+  );
+  background-size: 200% 100%;
+}
+.z-sk.red {
+  background: linear-gradient(
+    90deg,
+    rgba(240, 72, 62, 0.22) 25%,
+    rgba(240, 72, 62, 0.36) 50%,
+    rgba(240, 72, 62, 0.22) 75%
+  );
+  background-size: 200% 100%;
+}
+.z-sk.round { border-radius: 999px; }
+
+.z-proj-media {
+  background: linear-gradient(
+    90deg,
+    #edf1f7 25%,
+    #f6f8fc 50%,
+    #edf1f7 75%
+  );
+  background-size: 200% 100%;
+  animation: z-shimmer 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .z-sk,
+  .z-proj-media {
+    animation: none;
+  }
+}

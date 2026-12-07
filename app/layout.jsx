@@ -1,88 +1,30 @@
 import "./globals.css";
-import { getServerSiteContent } from "@/lib/serverContent";
+import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://vertexhand.com";
+const defaultMeta = DEFAULT_CONTENT.meta || {};
+const defaultBrand = defaultMeta.brandName || "VertexHand";
+const defaultTitle = defaultMeta.title || "VertexHand — Engineering what's next";
+const defaultDesc =
+  defaultMeta.description ||
+  "VertexHand builds intelligent software, connected SaaS products (FBecommerce, VertexHand HRM, PetMaya), custom ERP/CRM/POS systems and AI-powered business automation.";
+const defaultIcon = defaultMeta.favicon || defaultMeta.logoDark || "/assets/vertexhand-dark.png";
 
-export async function generateMetadata() {
-  const content = await getServerSiteContent();
-  const meta = content.meta || {};
-  const title = meta.title || "VertexHand — Engineering what's next";
-  const description =
-    meta.description ||
-    "VertexHand builds intelligent software, connected SaaS products (FBecommerce, VertexHand HRM, PetMaya), custom ERP/CRM/POS systems and AI-powered business automation.";
-  const brand = meta.brandName || "VertexHand";
-  const icon = meta.favicon || meta.logoDark || "/assets/vertexhand-dark.png";
+/* Static fallback metadata in RootLayout so the root layout never blocks streaming
+   of `app/loading.jsx` Skeleton UI. Dynamic CMS metadata overrides this on `app/page.jsx`. */
+export const metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: defaultTitle,
+    template: `%s | ${defaultBrand}`,
+  },
+  description: defaultDesc,
+  icons: { icon: defaultIcon, apple: defaultIcon },
+};
 
-  return {
-    metadataBase: new URL(SITE_URL),
-    title: {
-      default: title,
-      template: `%s | ${brand}`,
-    },
-    description,
-    keywords: [
-      "VertexHand",
-      "custom software development",
-      "SaaS development",
-      "ERP software Bangladesh",
-      "HRM software",
-      "FBecommerce",
-      "PetMaya",
-      "AI workflow automation",
-      "Next.js agency",
-      "Flutter mobile app development",
-      "CRM POS development",
-      "Dhaka software company",
-    ],
-    authors: [{ name: brand, url: SITE_URL }],
-    creator: brand,
-    publisher: brand,
-    alternates: {
-      canonical: "/",
-    },
-    openGraph: {
-      type: "website",
-      locale: "en_US",
-      url: SITE_URL,
-      siteName: brand,
-      title,
-      description,
-      images: [
-        {
-          url: "/assets/projects/pet-maya.webp",
-          width: 1200,
-          height: 630,
-          alt: `${brand} — Intelligent Software & SaaS Engineering`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ["/assets/projects/pet-maya.webp"],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
-    icons: { icon, apple: icon },
-  };
-}
-
-export async function generateViewport() {
-  const content = await getServerSiteContent();
-  return {
-    themeColor: content.meta?.themeColor || content.theme?.bg || "#111419",
-  };
-}
+export const viewport = {
+  themeColor: defaultMeta.themeColor || "#f8f9fb",
+};
 
 export default function RootLayout({ children }) {
   return (

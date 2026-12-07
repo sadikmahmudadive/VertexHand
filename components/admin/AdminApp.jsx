@@ -40,6 +40,7 @@ import {
 import ProjectsEditor from "./ProjectsEditor";
 import MediaLibraryTab from "./MediaLibraryTab";
 import AccountTab from "./AccountTab";
+import { AdminAuthSkeleton, AdminContentSkeleton } from "./AdminSkeleton";
 
 const LOCAL_SESSION_KEY = "vertexhand_local_admin_session";
 
@@ -370,13 +371,7 @@ export default function AdminApp() {
   }
 
   if (!authReady) {
-    return (
-      <div className="adm-auth-wrap">
-        <div className="adm-auth-card" style={{ textAlign: "center" }}>
-          <p style={{ color: "var(--adm-muted)", fontSize: 14 }}>Checking Firebase Auth session...</p>
-        </div>
-      </div>
-    );
+    return <AdminAuthSkeleton />;
   }
 
   if (!user) {
@@ -578,7 +573,7 @@ export default function AdminApp() {
           )}
 
           {loadingData ? (
-            <div className="adm-card">Loading live site content from Firestore...</div>
+            <AdminContentSkeleton />
           ) : (
             <>
               {activeTab === "overview" && (
