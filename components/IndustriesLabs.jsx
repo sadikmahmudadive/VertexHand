@@ -1,52 +1,25 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
 /* Industries Matrix (#FFFFFF) + VertexHand Labs Interactive Tools & Insights (#F5F7FA)
-   Clean, high-contrast Zoho-inspired enterprise styling. */
-
-const INDUSTRIES = [
-  { name: "E-commerce & F-commerce", desc: "Order, inventory, courier and sales automation.", solution: "FBecommerce" },
-  { name: "Textile & RMG", desc: "Production, costing, merchandising and inventory control.", solution: "Custom ERP" },
-  { name: "Manufacturing", desc: "BOM, procurement, production lines and QA tracking.", solution: "Custom ERP" },
-  { name: "Retail & Wholesale", desc: "Multi-branch stock, POS, dealer ledgers and accounts.", solution: "FBecommerce / ERP" },
-  { name: "Healthcare", desc: "Appointments, operational records and clinic billing.", solution: "Custom Software" },
-  { name: "Education", desc: "Admissions, attendance, grading and parent portals.", solution: "SM-Annex / Portal" },
-  { name: "Logistics", desc: "Shipment tracking, warehouse ops and fleet workflows.", solution: "Custom Software" },
-  { name: "Real Estate", desc: "Property inventory, installment schedules and lead CRM.", solution: "Custom CRM" },
-  { name: "Travel & Consultancy", desc: "Client pipelines, application tracking and documents.", solution: "Custom CRM" },
-  { name: "Restaurants", desc: "Quick POS checkout, kitchen routing and live stock.", solution: "POS Suite" },
-  { name: "Professional Services", desc: "Projects, milestones, invoicing and client workspaces.", solution: "Client Workspace" },
-  { name: "Pet Care", desc: "Vet booking, medical profiles, dispensary and delivery.", solution: "PetMaya" },
-];
-
-const INSIGHTS = [
-  {
-    id: "automation",
-    category: "Automation",
-    title: "A practical roadmap to business automation",
-    summary: "Start with repeatable, measurable workflows before adding AI.",
-    body: "Map your current operational workflow first. Identify bottlenecks and manual handoffs, then pick a single process with clear inputs and measurable outputs. Pilot it with real operational data, verify accuracy and turnaround time, and expand with proper human approvals and monitoring.",
-  },
-  {
-    id: "saas",
-    category: "Engineering",
-    title: "What makes a SaaS platform scalable?",
-    summary: "A guide to modular architecture, tenant isolation and reliable releases.",
-    body: "Begin with clean modular boundaries. Enforce strict tenant isolation and role-based permissions, automate end-to-end testing, monitor real system health, and maintain automated backups and recovery drills so you can scale the exact bottlenecks that need capacity.",
-  },
-  {
-    id: "ai-ready",
-    category: "AI",
-    title: "Is your business ready for AI?",
-    summary: "Data quality, human oversight and measurable goals matter most.",
-    body: "Reliable AI starts with clean, structured information. Ground assistants strictly in approved knowledge sources, define clear action boundaries, evaluate outputs continuously, protect confidential records, and always provide a seamless human escalation path.",
-  },
-];
+   Fully CMS-editable via /admin. */
 
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
-export default function IndustriesLabs() {
+export default function IndustriesLabs({
+  industriesData = DEFAULT_CONTENT.industries,
+  labsData = DEFAULT_CONTENT.labs,
+}) {
+  const industries =
+    Array.isArray(industriesData?.items) && industriesData.items.length
+      ? industriesData.items
+      : DEFAULT_CONTENT.industries.items;
+  const insights =
+    Array.isArray(labsData?.insights) && labsData.insights.length
+      ? labsData.insights
+      : DEFAULT_CONTENT.labs.insights;
   const [tab, setTab] = useState("roi");
   const [activeInsight, setActiveInsight] = useState(null);
 
@@ -178,52 +151,51 @@ Suggested Delivery Approach:
   return (
     <>
       {/* ── Industries Matrix (#FFFFFF) ── */}
-      <section className="z-ind-band" id="industries" aria-labelledby="industries-heading">
-        <div className="container">
-          <div className="z-sec-head" data-sr="up">
-            <div>
-              <div className="z-eyebrow">Industries We Serve</div>
-              <h2 className="z-h2" id="industries-heading">
-                Built around your industry.
-              </h2>
-              <p className="z-sub">
-                Technology ecosystems tailored to how each sector operates — from
-                high-volume F-commerce and RMG factories to clinics, schools, and pet care.
-              </p>
-            </div>
-            <a className="z-link" href="#labs">
-              Scope your solution <span aria-hidden="true">›</span>
-            </a>
-          </div>
-
-          <div className="z-ind-grid" role="list">
-            {INDUSTRIES.map((ind, idx) => (
-              <article className="z-ind-cell" role="listitem" data-sr="up" key={ind.name}>
-                <div className="z-ind-top">
-                  <span className="z-ind-num">{String(idx + 1).padStart(2, "0")}</span>
-                  <span className="z-ind-tag">{ind.solution}</span>
+      {industriesData?.visible !== false && (
+        <section className="z-ind-band" id="industries" aria-labelledby="industries-heading">
+          <div className="container">
+            <div className="z-sec-head" data-sr="up">
+              <div>
+                <div className="z-eyebrow">
+                  {industriesData?.eyebrow || "Industries We Serve"}
                 </div>
-                <h3>{ind.name}</h3>
-                <p>{ind.desc}</p>
-              </article>
-            ))}
+                <h2 className="z-h2" id="industries-heading">
+                  {industriesData?.title || "Built around your industry."}
+                </h2>
+                {industriesData?.lede && <p className="z-sub">{industriesData.lede}</p>}
+              </div>
+              <a className="z-link" href="#labs">
+                Scope your solution <span aria-hidden="true">›</span>
+              </a>
+            </div>
+
+            <div className="z-ind-grid" role="list">
+              {industries.map((ind, idx) => (
+                <article className="z-ind-cell" role="listitem" data-sr="up" key={`${ind.name}-${idx}`}>
+                  <div className="z-ind-top">
+                    <span className="z-ind-num">{String(idx + 1).padStart(2, "0")}</span>
+                    <span className="z-ind-tag">{ind.solution}</span>
+                  </div>
+                  <h3>{ind.name}</h3>
+                  <p>{ind.desc}</p>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ── VertexHand Labs: Interactive Calculators & Insights (#F5F7FA) ── */}
+      {labsData?.visible !== false && (
       <section className="z-labs-band" id="labs" aria-labelledby="labs-heading">
         <div className="container">
           <div className="z-sec-head" data-sr="up">
             <div>
-              <div className="z-eyebrow">VertexHand Labs</div>
+              <div className="z-eyebrow">{labsData?.eyebrow || "VertexHand Labs"}</div>
               <h2 className="z-h2" id="labs-heading">
-                Estimate value &amp; scope your build.
+                {labsData?.title || "Estimate value & scope your build."}
               </h2>
-              <p className="z-sub">
-                Model automation ROI, estimate software investment, check e-commerce unit
-                economics, or generate a structured project requirement brief instantly.
-              </p>
+              {labsData?.lede && <p className="z-sub">{labsData.lede}</p>}
             </div>
           </div>
 
@@ -602,29 +574,32 @@ Suggested Delivery Approach:
           </div>
 
           <div style={{ marginTop: 48 }}>
-            <div className="z-eyebrow">Engineering Perspectives &amp; Insights</div>
+            <div className="z-eyebrow">
+              {labsData?.insightsEyebrow || "Engineering Perspectives & Insights"}
+            </div>
             <div className="z-insights-grid">
-              {INSIGHTS.map((art, i) => (
+              {insights.map((art, i) => (
                 <article
-                  key={art.id}
+                  key={art.id || `${art.title}-${i}`}
                   className="z-insight-card"
                   data-sr="up"
-                  onClick={() => setActiveInsight(activeInsight === art.id ? null : art.id)}
+                  onClick={() => setActiveInsight(activeInsight === (art.id || i) ? null : (art.id || i))}
                 >
                   <div className="z-insight-top">
                     <span>
                       0{i + 1} · {art.category}
                     </span>
-                    <span>{activeInsight === art.id ? "Close −" : "Read +"}</span>
+                    <span>{activeInsight === (art.id || i) ? "Close −" : "Read +"}</span>
                   </div>
                   <h3>{art.title}</h3>
-                  <p>{activeInsight === art.id ? art.body : art.summary}</p>
+                  <p>{activeInsight === (art.id || i) ? art.body : art.summary}</p>
                 </article>
               ))}
             </div>
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }

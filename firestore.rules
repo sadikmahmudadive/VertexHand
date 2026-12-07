@@ -18,16 +18,36 @@ rules_version = '2';
 //            themeColor: string (<=32), brandName: string (<=120),
 //            logoDark: assetRef (<=1000), logoLight: assetRef (<=1000),
 //            favicon: assetRef (<=1000) }
-//      - theme: map (required) - CSS color palette & 3D scene settings
-//          { bg, ink, muted, paper, soft, accent, gold: string (<=32),
-//            sceneEnabled: bool, vignetteEnabled: bool,
+//      - theme: map (required) - CSS color palette, motion & 3D scene settings
+//          { bg, ink, muted, paper, soft, accent, blue, gold: string (<=32),
+//            scrollAnimations: bool, sceneEnabled: bool, vignetteEnabled: bool,
 //            grainOpacity: int|float (0..1) }
 //      - nav: map (required) - Navbar links & CTA buttons
 //          { links: list (<=20), secondaryCta: linkItem, primaryCta: linkItem }
-//      - hero: map (required) - Opening hero section
+//      - hero: map (required) - Opening hero section & featured directory card
 //          { headingLines: list (<=10), subtitle: string (<=1000),
-//            scrollCueText: string (<=200), scrollCueHref: href (<=500) }
-//      - process: map (required) - Pinned 3D workflow steps
+//            scrollCueText: string (<=300), scrollCueHref: href (<=500),
+//            primaryCtaLabel: string (<=120), primaryCtaHref: href (<=500),
+//            secondaryCtaLabel: string (<=120), secondaryCtaHref: href (<=500),
+//            featuredHeading: string (<=120), featuredFootLabel: string (<=120) }
+//      - spotlight: map (required) - Dual Cloud & AI spotlight cards
+//          { visible: bool, cards: list (<=10) of
+//            { tag: string (<=120), brand: string (<=120), title: string (<=300),
+//              text: string (<=2000), ctaLabel: string (<=120),
+//              ctaHref: href (<=500), tone: 'blue' | 'lavender' } }
+//      - suite: map (required) - VertexHand Suite gold ecosystem band
+//          { visible: bool, eyebrow: string (<=120), title: string (<=200),
+//            subtitle: string (<=300), description: string (<=2000),
+//            ctaLabel: string (<=120), ctaHref: href (<=500),
+//            quote: string (<=2000), authorInitials: string (<=8),
+//            authorName: string (<=120), authorRole: string (<=200) }
+//      - customers: map (required) - Customer logo marquee & case-study links
+//          { visible: bool, eyebrow: string (<=120), title: string (<=200),
+//            ctaLabel: string (<=120), ctaHref: href (<=500),
+//            items: list (<=50) of
+//            { id: string (<=120), name: string (<=200),
+//              logo: assetRef (<=1000), projectId: string (<=120) } }
+//      - process: map (required) - Delivery workflow steps
 //          { visible: bool, ariaLabel: string (<=200), steps: list (<=20) }
 //      - about: map (required) - About section & value cards
 //          { visible: bool, headingLines: list (<=10), features: list (<=30) }
@@ -45,6 +65,18 @@ rules_version = '2';
 //      - statement: map (required) - Editorial statement banner
 //          { visible: bool, headingLines: list (<=10), lede: string (<=2000),
 //            ctaLabel: string (<=120), ctaHref: href (<=500) }
+//      - industries: map (required) - Industries matrix & solution tags
+//          { visible: bool, eyebrow: string (<=120), title: string (<=200),
+//            lede: string (<=1000), items: list (<=40) of
+//            { name: string (<=120), desc: string (<=1000),
+//              solution: string (<=120) } }
+//      - labs: map (required) - VertexHand Labs calculators header & insights
+//          { visible: bool, eyebrow: string (<=120), title: string (<=200),
+//            lede: string (<=1000), insightsEyebrow: string (<=200),
+//            insights: list (<=30) of
+//            { id: string (<=120), category: string (<=80),
+//              title: string (<=300), summary: string (<=1000),
+//              body: string (<=8000) } }
 //      - faq: map (required) - FAQ accordion items
 //          { visible: bool, headingLines: list (<=10), items: list (<=50) }
 //      - finale: map (required) - Closing CTA / contact block
@@ -269,6 +301,44 @@ service cloud.firestore {
              (!('sample' in item) || item.sample is bool);
     }
 
+    function isValidSpotlightCard(card) {
+      return hasExactKeys(card, [
+               'tag', 'brand', 'title', 'text', 'ctaLabel', 'ctaHref', 'tone'
+             ]) &&
+             isValidString(card.tag, 0, 120) &&
+             isValidString(card.brand, 0, 120) &&
+             isValidString(card.title, 0, 300) &&
+             isValidString(card.text, 0, 2000) &&
+             isValidString(card.ctaLabel, 0, 120) &&
+             isValidHref(card.ctaHref) &&
+             card.tone is string &&
+             card.tone in ['blue', 'lavender'];
+    }
+
+    function isValidCustomerItem(item) {
+      return hasExactKeys(item, ['id', 'name', 'logo', 'projectId']) &&
+             isValidString(item.id, 0, 120) &&
+             isValidString(item.name, 0, 200) &&
+             isValidAssetRef(item.logo) &&
+             isValidString(item.projectId, 0, 120);
+    }
+
+    function isValidIndustryItem(item) {
+      return hasExactKeys(item, ['name', 'desc', 'solution']) &&
+             isValidString(item.name, 0, 120) &&
+             isValidString(item.desc, 0, 1000) &&
+             isValidString(item.solution, 0, 120);
+    }
+
+    function isValidLabInsight(item) {
+      return hasExactKeys(item, ['id', 'category', 'title', 'summary', 'body']) &&
+             isValidString(item.id, 0, 120) &&
+             isValidString(item.category, 0, 80) &&
+             isValidString(item.title, 0, 300) &&
+             isValidString(item.summary, 0, 1000) &&
+             isValidString(item.body, 0, 8000);
+    }
+
     function isValidFaqItem(qa) {
       return hasExactKeys(qa, ['question', 'answer']) &&
              isValidString(qa.question, 0, 500) &&
@@ -298,8 +368,8 @@ service cloud.firestore {
 
     function isValidTheme(t) {
       return hasExactKeys(t, [
-               'bg', 'ink', 'muted', 'paper', 'soft', 'accent', 'gold',
-               'sceneEnabled', 'vignetteEnabled', 'grainOpacity'
+               'bg', 'ink', 'muted', 'paper', 'soft', 'accent', 'blue', 'gold',
+               'scrollAnimations', 'sceneEnabled', 'vignetteEnabled', 'grainOpacity'
              ]) &&
              isValidColor(t.bg) &&
              isValidColor(t.ink) &&
@@ -307,7 +377,9 @@ service cloud.firestore {
              isValidColor(t.paper) &&
              isValidColor(t.soft) &&
              isValidColor(t.accent) &&
+             isValidColor(t.blue) &&
              isValidColor(t.gold) &&
+             t.scrollAnimations is bool &&
              t.sceneEnabled is bool &&
              t.vignetteEnabled is bool &&
              (t.grainOpacity is int || t.grainOpacity is float) &&
@@ -323,11 +395,61 @@ service cloud.firestore {
     }
 
     function isValidHero(h) {
-      return hasExactKeys(h, ['headingLines', 'subtitle', 'scrollCueText', 'scrollCueHref']) &&
+      return hasExactKeys(h, [
+               'headingLines', 'subtitle', 'scrollCueText', 'scrollCueHref',
+               'primaryCtaLabel', 'primaryCtaHref', 'secondaryCtaLabel',
+               'secondaryCtaHref', 'featuredHeading', 'featuredFootLabel'
+             ]) &&
              isValidHeadingLines(h.headingLines) &&
              isValidString(h.subtitle, 0, 1000) &&
-             isValidString(h.scrollCueText, 0, 200) &&
-             isValidHref(h.scrollCueHref);
+             isValidString(h.scrollCueText, 0, 300) &&
+             isValidHref(h.scrollCueHref) &&
+             isValidString(h.primaryCtaLabel, 0, 120) &&
+             isValidHref(h.primaryCtaHref) &&
+             isValidString(h.secondaryCtaLabel, 0, 120) &&
+             isValidHref(h.secondaryCtaHref) &&
+             isValidString(h.featuredHeading, 0, 120) &&
+             isValidString(h.featuredFootLabel, 0, 120);
+    }
+
+    function isValidSpotlight(s) {
+      return hasExactKeys(s, ['visible', 'cards']) &&
+             s.visible is bool &&
+             isValidList(s.cards, 10) &&
+             (s.cards.size() <= 0 || isValidSpotlightCard(s.cards[0])) &&
+             (s.cards.size() <= 1 || isValidSpotlightCard(s.cards[1]));
+    }
+
+    function isValidSuite(s) {
+      return hasExactKeys(s, [
+               'visible', 'eyebrow', 'title', 'subtitle', 'description',
+               'ctaLabel', 'ctaHref', 'quote', 'authorInitials',
+               'authorName', 'authorRole'
+             ]) &&
+             s.visible is bool &&
+             isValidString(s.eyebrow, 0, 120) &&
+             isValidString(s.title, 0, 200) &&
+             isValidString(s.subtitle, 0, 300) &&
+             isValidString(s.description, 0, 2000) &&
+             isValidString(s.ctaLabel, 0, 120) &&
+             isValidHref(s.ctaHref) &&
+             isValidString(s.quote, 0, 2000) &&
+             isValidString(s.authorInitials, 0, 8) &&
+             isValidString(s.authorName, 0, 120) &&
+             isValidString(s.authorRole, 0, 200);
+    }
+
+    function isValidCustomers(c) {
+      return hasExactKeys(c, [
+               'visible', 'eyebrow', 'title', 'ctaLabel', 'ctaHref', 'items'
+             ]) &&
+             c.visible is bool &&
+             isValidString(c.eyebrow, 0, 120) &&
+             isValidString(c.title, 0, 200) &&
+             isValidString(c.ctaLabel, 0, 120) &&
+             isValidHref(c.ctaHref) &&
+             isValidList(c.items, 50) &&
+             (c.items.size() == 0 || isValidCustomerItem(c.items[0]));
     }
 
     function isValidProcess(p) {
@@ -393,6 +515,29 @@ service cloud.firestore {
              isValidHref(s.ctaHref);
     }
 
+    function isValidIndustries(ind) {
+      return hasExactKeys(ind, ['visible', 'eyebrow', 'title', 'lede', 'items']) &&
+             ind.visible is bool &&
+             isValidString(ind.eyebrow, 0, 120) &&
+             isValidString(ind.title, 0, 200) &&
+             isValidString(ind.lede, 0, 1000) &&
+             isValidList(ind.items, 40) &&
+             (ind.items.size() == 0 || isValidIndustryItem(ind.items[0]));
+    }
+
+    function isValidLabs(l) {
+      return hasExactKeys(l, [
+               'visible', 'eyebrow', 'title', 'lede', 'insightsEyebrow', 'insights'
+             ]) &&
+             l.visible is bool &&
+             isValidString(l.eyebrow, 0, 120) &&
+             isValidString(l.title, 0, 200) &&
+             isValidString(l.lede, 0, 1000) &&
+             isValidString(l.insightsEyebrow, 0, 200) &&
+             isValidList(l.insights, 30) &&
+             (l.insights.size() == 0 || isValidLabInsight(l.insights[0]));
+    }
+
     function isValidFaq(f) {
       return hasExactKeys(f, ['visible', 'headingLines', 'items']) &&
              f.visible is bool &&
@@ -420,8 +565,9 @@ service cloud.firestore {
 
     function isValidSiteContent(data) {
       let allowedKeys = [
-        'meta', 'theme', 'nav', 'hero', 'process', 'about', 'services',
-        'projects', 'stack', 'statement', 'faq', 'finale', 'footer',
+        'meta', 'theme', 'nav', 'hero', 'spotlight', 'suite', 'customers',
+        'stack', 'services', 'projects', 'about', 'process', 'statement',
+        'industries', 'labs', 'faq', 'finale', 'footer',
         'updatedAt', 'updatedBy'
       ];
       return hasOnlyAllowedFields(allowedKeys) &&
@@ -430,12 +576,17 @@ service cloud.firestore {
              isValidTheme(data.theme) &&
              isValidNav(data.nav) &&
              isValidHero(data.hero) &&
-             isValidProcess(data.process) &&
-             isValidAbout(data.about) &&
+             isValidSpotlight(data.spotlight) &&
+             isValidSuite(data.suite) &&
+             isValidCustomers(data.customers) &&
+             isValidStack(data.stack) &&
              isValidServices(data.services) &&
              isValidProjects(data.projects) &&
-             isValidStack(data.stack) &&
+             isValidAbout(data.about) &&
+             isValidProcess(data.process) &&
              isValidStatement(data.statement) &&
+             isValidIndustries(data.industries) &&
+             isValidLabs(data.labs) &&
              isValidFaq(data.faq) &&
              isValidFinale(data.finale) &&
              isValidFooter(data.footer) &&

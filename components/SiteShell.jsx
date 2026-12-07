@@ -42,7 +42,14 @@ export default function SiteShell({ initialContent }) {
     if (t.paper) root.style.setProperty("--paper", t.paper);
     if (t.soft) root.style.setProperty("--soft", t.soft);
     if (t.accent) root.style.setProperty("--accent", t.accent);
+    if (t.blue) {
+      root.style.setProperty("--blue", t.blue);
+      root.style.setProperty("--blue-band", t.blue);
+    }
     if (t.gold) root.style.setProperty("--gold", t.gold);
+    if (t.scrollAnimations === false) {
+      root.classList.remove("z-sr-ready");
+    }
     if (content.meta?.title) {
       document.title = content.meta.title;
     }
@@ -65,13 +72,16 @@ export default function SiteShell({ initialContent }) {
         />
 
         {/* 2. Dual Tinted Cloud & AI Spotlight Cards */}
-        <DualSpotlight />
+        <DualSpotlight data={content.spotlight} />
 
         {/* 3. Signature Brand Amber-Gold All-in-One Suite Band */}
-        <SuiteBanner />
+        <SuiteBanner data={content.suite} />
 
         {/* 3.5. Our Customers Trust Band */}
-        <Customers onSelectProject={(id) => setSelectedProjectId(id)} />
+        <Customers
+          data={content.customers}
+          onSelectProject={(id) => setSelectedProjectId(id)}
+        />
 
         {/* 4. White Horizontal Engineering Stack & Trust Strip */}
         <Stack data={content.stack} />
@@ -93,7 +103,10 @@ export default function SiteShell({ initialContent }) {
         <Process data={content.process} statement={content.statement} />
 
         {/* 9. Clean White Industries Matrix & Soft-Grey Interactive Labs Tools */}
-        <IndustriesLabs />
+        <IndustriesLabs
+          industriesData={content.industries}
+          labsData={content.labs}
+        />
 
         {/* 10. Clean White FAQ Accordion */}
         <Faq data={content.faq} />
@@ -104,7 +117,7 @@ export default function SiteShell({ initialContent }) {
 
       <Footer data={content.footer} meta={content.meta} />
       <VertexAiModal />
-      <ScrollReveal version={version} />
+      {content.theme?.scrollAnimations !== false && <ScrollReveal version={version} />}
     </>
   );
 }

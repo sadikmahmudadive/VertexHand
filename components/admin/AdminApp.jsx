@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -34,47 +34,92 @@ import {
   ProcessEditor,
   ServicesEditor,
   StackEditor,
-  StatementEditor,
   ThemeEditor,
 } from "./SectionEditors";
 import ProjectsEditor from "./ProjectsEditor";
 import MediaLibraryTab from "./MediaLibraryTab";
 import AccountTab from "./AccountTab";
 import { AdminAuthSkeleton, AdminContentSkeleton } from "./AdminSkeleton";
+import {
+  CustomersEditor,
+  IndustriesEditor,
+  LabsEditor,
+  SpotlightEditor,
+  SuiteEditor,
+} from "./NewSectionEditors";
 
 const LOCAL_SESSION_KEY = "vertexhand_local_admin_session";
 
-const NAV_GROUPS = [
+const HUBS = [
   {
-    label: "Workspace",
-    items: [
-      { id: "overview", label: "Overview" },
-      { id: "meta", label: "SEO & Brand" },
-      { id: "theme", label: "Theme & 3D Scene" },
-      { id: "media", label: "Media Library" },
+    id: "dashboard",
+    label: "Dashboard",
+    subtitle: "Live pulse across website sections, products, client logos, and cloud storage.",
+    icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+    tabs: [{ id: "overview", label: "Overview" }],
+  },
+  {
+    id: "landing",
+    label: "Landing Page",
+    subtitle: "Edit hero messaging, spotlight cards, brand gold suite, client marquee, values, and process.",
+    icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="20"/>',
+    tabs: [
+      { id: "hero", label: "Hero" },
+      { id: "spotlight", label: "Spotlight", sectionKey: "spotlight" },
+      { id: "suite", label: "Suite Band", sectionKey: "suite" },
+      { id: "customers", label: "Customers", sectionKey: "customers" },
+      { id: "about", label: "Core Values", sectionKey: "about" },
+      { id: "process", label: "Process", sectionKey: "process" },
     ],
   },
   {
-    label: "Page Sections",
-    items: [
-      { id: "nav", label: "Navigation Bar" },
-      { id: "hero", label: "Hero" },
-      { id: "process", label: "Process (3D)", sectionKey: "process" },
-      { id: "about", label: "About", sectionKey: "about" },
-      { id: "services", label: "Services", sectionKey: "services" },
-      { id: "projects", label: "Projects", sectionKey: "projects" },
-      { id: "stack", label: "Technology Stack", sectionKey: "stack" },
-      { id: "statement", label: "Statement", sectionKey: "statement" },
+    id: "catalog",
+    label: "Catalog & Work",
+    subtitle: "Manage products, case studies, capabilities, industries, and engineering technologies.",
+    icon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    tabs: [
+      { id: "projects", label: "Products & Work", sectionKey: "projects" },
+      { id: "services", label: "Capabilities", sectionKey: "services" },
+      { id: "industries", label: "Industries", sectionKey: "industries" },
+      { id: "stack", label: "Tech Stack", sectionKey: "stack" },
+    ],
+  },
+  {
+    id: "content",
+    label: "Labs & Navigation",
+    subtitle: "Manage VertexHand Labs insights, FAQ answers, closing CTA, navbar, and footer columns.",
+    icon: '<path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/>',
+    tabs: [
+      { id: "labs", label: "Labs & Insights", sectionKey: "labs" },
       { id: "faq", label: "FAQ", sectionKey: "faq" },
-      { id: "finale", label: "Contact / Finale", sectionKey: "finale" },
+      { id: "finale", label: "Closing CTA", sectionKey: "finale" },
+      { id: "nav", label: "Navbar" },
       { id: "footer", label: "Footer" },
     ],
   },
   {
+    id: "brand",
+    label: "Brand & Media",
+    subtitle: "Configure brand colors, scroll animations, SEO metadata, and Cloudinary assets.",
+    icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+    tabs: [
+      { id: "theme", label: "Brand Theme" },
+      { id: "meta", label: "SEO & Brand" },
+      { id: "media", label: "Media Library" },
+    ],
+  },
+  {
+    id: "system",
     label: "System",
-    items: [{ id: "account", label: "Account & Setup" }],
+    subtitle: "Manage Firebase Auth password, JSON backups, and factory defaults.",
+    icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    tabs: [{ id: "account", label: "Account & Backup" }],
   },
 ];
+
+const ALL_TABS = HUBS.flatMap((hub) =>
+  hub.tabs.map((tab) => ({ ...tab, hubId: hub.id, hubLabel: hub.label })),
+);
 
 function formatAuthError(err) {
   const code = err?.code || "";
@@ -105,6 +150,9 @@ export default function AdminApp() {
 
   const [activeTab, setActiveTab] = useState("overview");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef(null);
 
   const [savedContent, setSavedContent] = useState(() => cloneDefaultContent());
   const [draft, setDraft] = useState(() => cloneDefaultContent());
@@ -127,7 +175,7 @@ export default function AdminApp() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Listen to Firebase Auth state (or local preview session when Firebase env vars aren't configured)
+  // Listen to Firebase Auth state (or local preview session)
   useEffect(() => {
     if (!isFirebaseConfigured) {
       try {
@@ -153,7 +201,6 @@ export default function AdminApp() {
     return () => unsub();
   }, []);
 
-  // Load Firestore content, Media Library, and Cloudinary status once signed in
   const loadWorkspace = useCallback(async () => {
     setLoadingData(true);
     try {
@@ -183,9 +230,7 @@ export default function AdminApp() {
   }, [notify]);
 
   useEffect(() => {
-    if (user) {
-      loadWorkspace();
-    }
+    if (user) loadWorkspace();
   }, [user, loadWorkspace]);
 
   const handleSave = useCallback(
@@ -213,13 +258,18 @@ export default function AdminApp() {
     [draft, user?.email, notify],
   );
 
-  // Ctrl+S / Cmd+S shortcut to save
+  // Ctrl+S to save, Ctrl+K to jump-search sections
   useEffect(() => {
     if (!user) return;
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         if (!saving) handleSave();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setSearchOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -231,56 +281,46 @@ export default function AdminApp() {
     setAuthError("");
     setAuthBusy(true);
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
 
-    try {
-      if (!isFirebaseConfigured) {
-        if (
-          normalizedEmail === DEFAULT_ADMIN_EMAIL &&
-          password === DEFAULT_ADMIN_PASSWORD
-        ) {
-          const localUser = { uid: "local-admin", email: DEFAULT_ADMIN_EMAIL };
-          window.sessionStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(localUser));
-          setUser(localUser);
-        } else {
-          setAuthError("Invalid credentials. Default admin is admin@mail.com / 123456789.");
-        }
-        return;
+    if (!isFirebaseConfigured) {
+      if (cleanEmail === DEFAULT_ADMIN_EMAIL && password === DEFAULT_ADMIN_PASSWORD) {
+        const localUser = { uid: "local-admin", email: cleanEmail };
+        window.sessionStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(localUser));
+        setUser(localUser);
+      } else {
+        setAuthError(
+          `Local preview credentials are ${DEFAULT_ADMIN_EMAIL} / ${DEFAULT_ADMIN_PASSWORD}.`,
+        );
       }
+      setAuthBusy(false);
+      return;
+    }
 
-      const auth = getFirebaseAuth();
-      try {
-        const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
-        await ensureAdminProfile(cred.user);
-      } catch (signInErr) {
-        // First-time bootstrap: if signing in with the default admin credentials and
-        // the account hasn't been created in Firebase Auth yet, provision it automatically.
-        const isDefaultCreds =
-          normalizedEmail === DEFAULT_ADMIN_EMAIL &&
-          password === DEFAULT_ADMIN_PASSWORD;
-        const mightNotExist =
-          signInErr?.code === "auth/user-not-found" ||
-          signInErr?.code === "auth/invalid-credential";
+    const auth = getFirebaseAuth();
+    try {
+      await signInWithEmailAndPassword(auth, cleanEmail, password);
+    } catch (err) {
+      const code = err?.code || "";
+      const isDefaultCreds =
+        cleanEmail === DEFAULT_ADMIN_EMAIL && password === DEFAULT_ADMIN_PASSWORD;
+      const canBootstrap =
+        code === "auth/user-not-found" || code === "auth/invalid-credential";
 
-        if (isDefaultCreds && mightNotExist) {
-          try {
-            const created = await createUserWithEmailAndPassword(
-              auth,
-              DEFAULT_ADMIN_EMAIL,
-              DEFAULT_ADMIN_PASSWORD,
-            );
-            await ensureAdminProfile(created.user);
-            notify("Default admin account provisioned in Firebase Auth.", "ok");
-          } catch (createErr) {
-            if (createErr?.code === "auth/email-already-in-use") {
-              setAuthError("Invalid password for admin@mail.com.");
-            } else {
-              setAuthError(formatAuthError(createErr));
-            }
-          }
-        } else {
-          setAuthError(formatAuthError(signInErr));
+      if (isDefaultCreds && canBootstrap) {
+        try {
+          const created = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+          await ensureAdminProfile(created.user);
+          notify("Provisioned default admin account in Firebase Auth.", "ok");
+        } catch (createErr) {
+          setAuthError(
+            createErr?.code === "auth/email-already-in-use"
+              ? "Invalid password for admin@mail.com."
+              : formatAuthError(createErr),
+          );
         }
+      } else {
+        setAuthError(formatAuthError(err));
       }
     } finally {
       setAuthBusy(false);
@@ -288,14 +328,13 @@ export default function AdminApp() {
   }
 
   async function handleLogout() {
-    if (isFirebaseConfigured) {
-      const auth = getFirebaseAuth();
-      await signOut(auth);
-    } else {
+    if (!isFirebaseConfigured) {
       window.sessionStorage.removeItem(LOCAL_SESSION_KEY);
       setUser(null);
+      return;
     }
-    setPassword("");
+    const auth = getFirebaseAuth();
+    if (auth) await signOut(auth);
   }
 
   async function getAuthHeaders() {
@@ -307,23 +346,26 @@ export default function AdminApp() {
 
   async function handleUploadFile(file) {
     try {
-      const headers = await getAuthHeaders();
-      const form = new FormData();
-      form.append("file", file);
-
+      const fd = new FormData();
+      fd.append("file", file);
       const res = await fetch("/api/cloudinary/upload", {
         method: "POST",
-        headers,
-        body: form,
+        headers: await getAuthHeaders(),
+        body: fd,
       });
       const data = await res.json();
       if (!res.ok) {
-        notify(data?.error || "Cloudinary upload failed.", "error");
+        notify(data.error || "Cloudinary upload failed.", "error");
         return null;
       }
-
       const saved = await recordMediaAsset({
-        ...data,
+        url: data.url,
+        publicId: data.publicId,
+        name: file.name,
+        format: data.format,
+        width: data.width,
+        height: data.height,
+        bytes: data.bytes,
         uploadedBy: user?.email || DEFAULT_ADMIN_EMAIL,
       });
       setMediaAssets((prev) => [saved, ...prev.filter((a) => a.id !== saved.id)]);
@@ -370,6 +412,23 @@ export default function AdminApp() {
     notify("Reverted unsaved changes.", "ok");
   }
 
+  const activeHub = useMemo(
+    () => HUBS.find((h) => h.tabs.some((t) => t.id === activeTab)) || HUBS[0],
+    [activeTab],
+  );
+  const activeTabMeta = useMemo(
+    () => activeHub.tabs.find((t) => t.id === activeTab) || activeHub.tabs[0],
+    [activeHub, activeTab],
+  );
+
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return ALL_TABS.slice(0, 7);
+    return ALL_TABS.filter(
+      (t) => t.label.toLowerCase().includes(q) || t.hubLabel.toLowerCase().includes(q),
+    ).slice(0, 8);
+  }, [searchQuery]);
+
   if (!authReady) {
     return <AdminAuthSkeleton />;
   }
@@ -379,18 +438,20 @@ export default function AdminApp() {
       <div className="adm-auth-wrap">
         <div className="adm-auth-card">
           <div className="adm-auth-brand">
-            <img src="/assets/vertexhand-dark.png" alt="" width="34" height="34" />
-            <span>VertexHand Admin</span>
+            <div className="adm-auth-logo-box">
+              <img src="/assets/vertexhand-white.png" alt="" width="24" height="24" />
+            </div>
+            <span>VertexHand CMS</span>
           </div>
-          <h1>Sign in to manage site</h1>
+          <h1>Welcome back</h1>
           <p className="adm-auth-sub">
-            Edit every section, project, theme color, and Cloudinary asset in real time.
+            Sign in to manage sections, client logos, products, brand colors, and Cloudinary media.
           </p>
 
           {!isFirebaseConfigured && (
             <div className="adm-banner warn" style={{ marginTop: 18, marginBottom: 0 }}>
               <div>
-                <strong>Local Preview Mode:</strong> Firebase env vars are not configured yet. Add them to <code>.env.local</code> to connect Firebase Auth &amp; Firestore.
+                <strong>Local Preview Mode:</strong> Firebase env vars are not configured yet.
               </div>
             </div>
           )}
@@ -443,21 +504,22 @@ export default function AdminApp() {
               style={{ width: "100%", padding: "12px 16px", fontSize: 14 }}
               disabled={authBusy}
             >
-              {authBusy ? "Signing in..." : "Sign in"}
+              {authBusy ? "Signing in..." : "Sign in to CMS"}
             </button>
           </form>
 
           <div className="adm-auth-hint">
             Default credentials: <code>admin@mail.com</code> / <code>123456789</code>
             <br />
-            Change your password anytime inside <strong>Account &amp; Setup</strong> after signing in.
+            Change your password anytime inside <strong>System → Account &amp; Backup</strong>.
           </div>
         </div>
       </div>
     );
   }
 
-  const activeNavItem = NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === activeTab);
+  const brandName = draft.meta?.brandName || "VertexHand";
+  const userInitial = (user.email || "A").slice(0, 1).toUpperCase();
 
   return (
     <div className="adm-shell">
@@ -466,111 +528,229 @@ export default function AdminApp() {
         onClick={() => setMenuOpen(false)}
       />
 
-      <aside className={`adm-sidebar${menuOpen ? " open" : ""}`}>
-        <div className="adm-side-head">
-          <a href="/" className="adm-side-brand" target="_blank" rel="noopener noreferrer">
-            <img src={draft.meta?.logoDark || "/assets/vertexhand-dark.png"} alt="" />
-            <strong>{draft.meta?.brandName || "VertexHand"}</strong>
-          </a>
-          <span className="adm-badge accent">CMS</span>
-        </div>
+      {/* Slim Vertical Tactile Icon Rail */}
+      <aside className={`adm-rail${menuOpen ? " open" : ""}`} aria-label="Workspace hubs">
+        <a
+          href="/"
+          className="adm-rail-brand"
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Open live ${brandName} site`}
+        >
+          <img
+            src={draft.meta?.logoLight || "/assets/vertexhand-white.png"}
+            alt={brandName}
+          />
+        </a>
 
-        {NAV_GROUPS.map((group) => (
-          <div className="adm-nav-group" key={group.label}>
-            <div className="adm-nav-label">{group.label}</div>
-            {group.items.map((item) => {
-              const hidden =
-                item.sectionKey && draft[item.sectionKey]?.visible === false;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`adm-nav-btn${activeTab === item.id ? " on" : ""}`}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setMenuOpen(false);
-                  }}
-                >
-                  <span>{item.label}</span>
-                  {item.sectionKey && (
-                    <span
-                      className={`adm-nav-dot${hidden ? " off" : ""}`}
-                      title={hidden ? "Hidden on site" : "Visible on site"}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
+        <nav className="adm-rail-nav">
+          {HUBS.map((hub) => {
+            const isOn = activeHub.id === hub.id;
+            return (
+              <button
+                key={hub.id}
+                type="button"
+                className={`adm-rail-btn${isOn ? " on" : ""}`}
+                aria-label={hub.label}
+                aria-current={isOn ? "page" : undefined}
+                onClick={() => {
+                  setActiveTab(hub.tabs[0].id);
+                  setMenuOpen(false);
+                }}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  dangerouslySetInnerHTML={{ __html: hub.icon }}
+                />
+                <span className="adm-rail-tip">{hub.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-        <div className="adm-side-foot">
-          <div className="adm-user-pill" title={user.email}>
-            {user.email}
-          </div>
-          <button type="button" className="adm-btn sm" onClick={handleLogout}>
-            Sign out
+        <div className="adm-rail-foot">
+          <button
+            type="button"
+            className="adm-rail-btn"
+            aria-label="Sign out"
+            onClick={handleLogout}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span className="adm-rail-tip">Sign out</span>
           </button>
+          <div className="adm-avatar-pill" title={user.email}>
+            {userInitial}
+          </div>
         </div>
       </aside>
 
       <div className="adm-main">
+        {/* Top Bar with Breadcrumb, Floating Pill Sub-Tabs, Search & Global Actions */}
         <header className="adm-topbar">
           <div className="adm-top-left">
             <button
               type="button"
               className="adm-menu-btn"
               aria-label="Open menu"
-              onClick={() => setMenuOpen((v) => !v)}
+              onClick={() => setMenuOpen(true)}
             >
               ☰
             </button>
-            <h1 className="adm-top-title">{activeNavItem?.label || "Admin"}</h1>
-            {dirty && <span className="adm-badge warn">Unsaved changes</span>}
+
+            <div className="adm-breadcrumb">
+              <span>{brandName}</span>
+              <span>›</span>
+              <strong>{activeHub.label}</strong>
+            </div>
+
+            {activeHub.tabs.length > 1 && (
+              <div className="adm-pill-tabs" role="tablist" aria-label={`${activeHub.label} sections`}>
+                {activeHub.tabs.map((tab) => {
+                  const isHidden =
+                    tab.sectionKey && draft[tab.sectionKey]?.visible === false;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === tab.id}
+                      className={`adm-pill-tab${activeTab === tab.id ? " on" : ""}`}
+                      onClick={() => setActiveTab(tab.id)}
+                    >
+                      <span>{tab.label}</span>
+                      {isHidden && <span className="adm-tab-dot" title="Hidden on site" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          <div className="adm-top-actions">
+          <div className="adm-top-right">
+            <div
+              className="adm-search-wrap"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setSearchOpen(false);
+              }}
+            >
+              <label className="adm-search-pill">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  ref={searchInputRef}
+                  value={searchQuery}
+                  placeholder="Jump to section..."
+                  onFocus={() => setSearchOpen(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                />
+                <kbd>Ctrl K</kbd>
+              </label>
+
+              {searchOpen && (
+                <div className="adm-search-menu" role="listbox">
+                  {searchMatches.length === 0 ? (
+                    <div style={{ padding: "8px 11px", fontSize: 12.5, color: "var(--adm-muted)" }}>
+                      No matching section
+                    </div>
+                  ) : (
+                    searchMatches.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="adm-search-item"
+                        onMouseDown={() => {
+                          setActiveTab(item.id);
+                          setSearchQuery("");
+                          setSearchOpen(false);
+                        }}
+                      >
+                        <strong>{item.label}</strong>
+                        <span>{item.hubLabel}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+
             <a
-              className="adm-btn sm"
+              className="adm-store-pill"
               href="/"
               target="_blank"
               rel="noopener noreferrer"
             >
-              View Live Site ↗
+              <span className="adm-live-dot" aria-hidden="true" />
+              <span>Site:</span>
+              <strong>{brandName}</strong>
             </a>
-            {dirty && (
-              <button type="button" className="adm-btn sm" onClick={discardChanges}>
-                Discard
-              </button>
-            )}
+
             <button
               type="button"
               className="adm-btn primary"
               disabled={saving || loadingData}
               onClick={() => handleSave()}
             >
-              {saving ? "Publishing..." : "Save & Publish"}
+              {saving ? "Publishing..." : dirty ? "+ Publish changes" : "Save & Publish"}
             </button>
           </div>
         </header>
 
         <div className="adm-content">
-          {!isFirebaseConfigured && (
-            <div className="adm-banner warn">
-              <div>
-                <strong>Running in Local Preview Mode.</strong> Edits save to your browser&apos;s{" "}
-                <code>localStorage</code> until you add your Firebase credentials to{" "}
-                <code>.env.local</code>.
+          {/* Editorial Page Title Row */}
+          <div className="adm-page-head">
+            <div>
+              <h1 className="adm-page-title">
+                {activeTab === "overview" ? "Dashboard" : activeTabMeta.label}
+              </h1>
+              <p className="adm-page-sub">{activeHub.subtitle}</p>
+              <div className={`adm-info-pill${!isFirebaseConfigured || dirty ? " warn" : ""}`}>
+                <span>ⓘ</span>
+                <span>
+                  {dirty
+                    ? "Unsaved edits in draft — press Ctrl+S or click Publish changes"
+                    : isFirebaseConfigured
+                      ? `Live Firestore synced (${contentSource}) · Cloudinary ${
+                          cloudinaryStatus?.configured ? "connected" : "pending"
+                        }`
+                      : "Local Preview Mode — connect Firebase in .env.local to sync live"}
+                </span>
               </div>
+            </div>
+
+            <div className="adm-page-actions">
+              <a
+                className="adm-btn"
+                href="/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View live site ↗
+              </a>
+              {dirty && (
+                <button type="button" className="adm-btn" onClick={discardChanges}>
+                  Discard edits
+                </button>
+              )}
               <button
                 type="button"
-                className="adm-btn sm"
-                onClick={() => setActiveTab("account")}
+                className="adm-btn primary"
+                disabled={saving || loadingData}
+                onClick={() => handleSave()}
               >
-                Setup guide
+                {saving ? "Publishing..." : "Save & Publish"}
               </button>
             </div>
-          )}
+          </div>
 
           {loadingData ? (
             <AdminContentSkeleton />
@@ -580,6 +760,7 @@ export default function AdminApp() {
                 <OverviewEditor
                   content={draft}
                   source={contentSource}
+                  dirty={dirty}
                   cloudinaryStatus={cloudinaryStatus}
                   mediaCount={mediaAssets.length}
                   onNavigate={setActiveTab}
@@ -613,10 +794,33 @@ export default function AdminApp() {
                   onChange={(v) => updateSection("hero", v)}
                 />
               )}
+              {activeTab === "spotlight" && (
+                <SpotlightEditor
+                  data={draft.spotlight}
+                  onChange={(v) => updateSection("spotlight", v)}
+                />
+              )}
+              {activeTab === "suite" && (
+                <SuiteEditor
+                  data={draft.suite}
+                  onChange={(v) => updateSection("suite", v)}
+                />
+              )}
+              {activeTab === "customers" && (
+                <CustomersEditor
+                  data={draft.customers}
+                  projects={draft.projects?.items || []}
+                  onChange={(v) => updateSection("customers", v)}
+                  onUploadFile={handleUploadFile}
+                  mediaAssets={mediaAssets}
+                />
+              )}
               {activeTab === "process" && (
                 <ProcessEditor
                   data={draft.process}
+                  statement={draft.statement}
                   onChange={(v) => updateSection("process", v)}
+                  onStatementChange={(v) => updateSection("statement", v)}
                 />
               )}
               {activeTab === "about" && (
@@ -639,16 +843,22 @@ export default function AdminApp() {
                   mediaAssets={mediaAssets}
                 />
               )}
+              {activeTab === "industries" && (
+                <IndustriesEditor
+                  data={draft.industries}
+                  onChange={(v) => updateSection("industries", v)}
+                />
+              )}
+              {activeTab === "labs" && (
+                <LabsEditor
+                  data={draft.labs}
+                  onChange={(v) => updateSection("labs", v)}
+                />
+              )}
               {activeTab === "stack" && (
                 <StackEditor
                   data={draft.stack}
                   onChange={(v) => updateSection("stack", v)}
-                />
-              )}
-              {activeTab === "statement" && (
-                <StatementEditor
-                  data={draft.statement}
-                  onChange={(v) => updateSection("statement", v)}
                 />
               )}
               {activeTab === "faq" && (
@@ -698,6 +908,7 @@ export default function AdminApp() {
 
       {toast && (
         <div className={`adm-toast ${toast.type}`} role="status">
+          <span>{toast.type === "error" ? "⚠" : "✓"}</span>
           <span>{toast.message}</span>
         </div>
       )}

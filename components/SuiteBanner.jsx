@@ -1,11 +1,12 @@
-/* Brand Amber-Gold All-in-One Suite Band (#FFB300), inspired by zoho.com's Zoho One section.
-   Features a 2-column grid split by a subtle vertical dashed rule:
-   Left: Isometric wireframe cube emblem + VertexHand Suite positioning + crimson red CTA.
-   Right: Black circular quote badge + engineering philosophy quote + studio leadership attribution. */
+import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
-export default function SuiteBanner() {
+/* Brand Amber-Gold All-in-One Suite Band (#FFB300), fully CMS-editable via /admin. */
+
+export default function SuiteBanner({ data = DEFAULT_CONTENT.suite }) {
+  if (data?.visible === false) return null;
+
   return (
-    <section className="z-suite-band" aria-label="VertexHand Connected Ecosystem">
+    <section className="z-suite-band" id="suite" aria-label={data?.title || "VertexHand Suite"}>
       <div className="container z-suite-grid">
         <div className="z-suite-left" data-sr="left">
           <div className="z-suite-cube" aria-hidden="true">
@@ -17,19 +18,19 @@ export default function SuiteBanner() {
             </svg>
           </div>
           <div>
-            <div className="z-eyebrow" style={{ color: "#222" }}>
-              Connected Ecosystem
-            </div>
-            <h2>VertexHand Suite</h2>
-            <p className="z-suite-sub">The operating system for growing businesses</p>
-            <p className="z-suite-desc">
-              Unify commerce, workforce, inventory, and custom enterprise workflows under
-              one engineering roof — from FBecommerce, VertexHand HRM, and PetMaya to
-              bespoke ERP platforms built around your exact operations.
-            </p>
-            <a className="z-btn red" href="#projects">
-              Explore the suite <span aria-hidden="true">›</span>
-            </a>
+            {data?.eyebrow && (
+              <div className="z-eyebrow" style={{ color: "#222" }}>
+                {data.eyebrow}
+              </div>
+            )}
+            <h2>{data?.title || "VertexHand Suite"}</h2>
+            {data?.subtitle && <p className="z-suite-sub">{data.subtitle}</p>}
+            {data?.description && <p className="z-suite-desc">{data.description}</p>}
+            {data?.ctaLabel && (
+              <a className="z-btn red" href={data?.ctaHref || "#projects"}>
+                {data.ctaLabel} <span aria-hidden="true">›</span>
+              </a>
+            )}
           </div>
         </div>
 
@@ -37,18 +38,14 @@ export default function SuiteBanner() {
           <div className="z-quote-badge" aria-hidden="true">
             &ldquo;
           </div>
-          <blockquote className="z-suite-quote">
-            Software should simplify operations, not add friction. We build fast,
-            connected systems designed to feel effortless on day one and remain easy to
-            extend in year five.
-          </blockquote>
+          {data?.quote && <blockquote className="z-suite-quote">{data.quote}</blockquote>}
           <div className="z-suite-author">
             <div className="z-suite-avatar" aria-hidden="true">
-              VH
+              {data?.authorInitials || "VH"}
             </div>
             <div>
-              <strong>VertexHand Engineering</strong>
-              <span>Software, SaaS, AI &amp; Automation Studio · Dhaka</span>
+              <strong>{data?.authorName || "VertexHand Engineering"}</strong>
+              <span>{data?.authorRole || "Software, SaaS, AI & Automation Studio · Dhaka"}</span>
             </div>
           </div>
         </div>

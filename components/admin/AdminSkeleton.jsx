@@ -1,16 +1,16 @@
-/* Skeleton loaders for the VertexHand Admin Portal (auth check, route transition, and live Firestore load). */
+/* Skeleton loaders for the warm tactile VertexHand Admin CMS. */
 
 export function AdminAuthSkeleton() {
   return (
     <div className="adm-auth-wrap" role="status" aria-busy="true" aria-label="Loading admin portal">
       <div className="adm-auth-card" aria-hidden="true">
         <div className="adm-auth-brand">
-          <span className="adm-sk" style={{ width: 34, height: 34, borderRadius: 8 }} />
-          <span className="adm-sk" style={{ width: 148, height: 15 }} />
+          <span className="adm-sk" style={{ width: 42, height: 42, borderRadius: 13 }} />
+          <span className="adm-sk" style={{ width: 136, height: 16 }} />
         </div>
-        <span className="adm-sk" style={{ width: "78%", height: 28, marginBottom: 10 }} />
+        <span className="adm-sk" style={{ width: "68%", height: 28, marginBottom: 10 }} />
         <span className="adm-sk" style={{ width: "92%", height: 14, marginBottom: 6 }} />
-        <span className="adm-sk" style={{ width: "68%", height: 14 }} />
+        <span className="adm-sk" style={{ width: "66%", height: 14 }} />
 
         <div style={{ marginTop: 26, display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
@@ -21,7 +21,7 @@ export function AdminAuthSkeleton() {
             <span className="adm-sk" style={{ width: 72, height: 12, marginBottom: 8 }} />
             <span className="adm-sk" style={{ width: "100%", height: 42 }} />
           </div>
-          <span className="adm-sk" style={{ width: "100%", height: 44, marginTop: 4 }} />
+          <span className="adm-sk" style={{ width: "100%", height: 44, borderRadius: 999, marginTop: 4 }} />
         </div>
       </div>
     </div>
@@ -34,37 +34,35 @@ export function AdminContentSkeleton() {
       role="status"
       aria-busy="true"
       aria-label="Loading workspace content"
-      style={{ display: "flex", flexDirection: "column", gap: 18 }}
+      className="adm-stack"
     >
       <div className="adm-sk-grid" aria-hidden="true">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div className="adm-card" key={i} style={{ padding: 20 }}>
-            <span className="adm-sk" style={{ width: 110, height: 12, marginBottom: 14 }} />
-            <span className="adm-sk" style={{ width: 84, height: 28, marginBottom: 10 }} />
-            <span className="adm-sk" style={{ width: "75%", height: 12 }} />
+        <div className="adm-card" style={{ height: 220, padding: 24 }}>
+          <span className="adm-sk" style={{ width: 140, height: 16, marginBottom: 24 }} />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, alignItems: "end", height: 130 }}>
+            <span className="adm-sk" style={{ height: 64 }} />
+            <span className="adm-sk" style={{ height: 48 }} />
+            <span className="adm-sk" style={{ height: 112 }} />
+            <span className="adm-sk" style={{ height: 92 }} />
           </div>
-        ))}
+        </div>
+        <div className="adm-card" style={{ height: 220, padding: 24 }}>
+          <span className="adm-sk" style={{ width: 120, height: 16, marginBottom: 24 }} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <span className="adm-sk" style={{ width: "52%", height: 14 }} />
+            <span className="adm-sk" style={{ width: "44%", height: 14 }} />
+            <span className="adm-sk" style={{ width: "48%", height: 14 }} />
+          </div>
+        </div>
       </div>
 
-      <div className="adm-card" aria-hidden="true" style={{ padding: 22 }}>
-        <span className="adm-sk" style={{ width: 180, height: 18, marginBottom: 18 }} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 16,
-                padding: "10px 0",
-                borderBottom: i < 4 ? "1px solid var(--adm-border)" : "none",
-              }}
-            >
-              <span className="adm-sk" style={{ width: `${32 + (i % 3) * 14}%`, height: 14 }} />
-              <span className="adm-sk" style={{ width: 78, height: 24 }} />
-            </div>
-          ))}
+      <div className="adm-card" aria-hidden="true" style={{ height: 150, padding: 24 }}>
+        <span className="adm-sk" style={{ width: 190, height: 18, marginBottom: 14 }} />
+        <span className="adm-sk" style={{ width: "62%", height: 14, marginBottom: 20 }} />
+        <div style={{ display: "flex", gap: 12 }}>
+          <span className="adm-sk" style={{ width: 140, height: 44, borderRadius: 14 }} />
+          <span className="adm-sk" style={{ width: 140, height: 44, borderRadius: 14 }} />
+          <span className="adm-sk" style={{ width: 140, height: 44, borderRadius: 14 }} />
         </div>
       </div>
     </div>
@@ -74,28 +72,19 @@ export function AdminContentSkeleton() {
 export function AdminShellSkeleton() {
   return (
     <div className="adm-shell" role="status" aria-busy="true" aria-label="Loading admin workspace">
-      <aside className="adm-sidebar" aria-hidden="true" style={{ padding: 20 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
-          <span className="adm-sk" style={{ width: 28, height: 28, borderRadius: 6 }} />
-          <span className="adm-sk" style={{ width: 120, height: 15 }} />
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {Array.from({ length: 10 }).map((_, i) => (
-            <span
-              key={i}
-              className="adm-sk"
-              style={{ width: `${65 + (i % 4) * 8}%`, height: 30, opacity: i === 0 ? 1 : 0.72 }}
-            />
-          ))}
-        </div>
+      <aside className="adm-rail" aria-hidden="true">
+        <span className="adm-sk" style={{ width: 44, height: 44, borderRadius: 14, marginBottom: 12 }} />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <span key={i} className="adm-sk" style={{ width: 42, height: 42, borderRadius: 14 }} />
+        ))}
       </aside>
 
       <div className="adm-main">
         <header className="adm-topbar" aria-hidden="true">
-          <span className="adm-sk" style={{ width: 150, height: 20 }} />
+          <span className="adm-sk" style={{ width: 160, height: 20, borderRadius: 999 }} />
           <div style={{ display: "flex", gap: 10 }}>
-            <span className="adm-sk" style={{ width: 112, height: 34 }} />
-            <span className="adm-sk" style={{ width: 126, height: 34 }} />
+            <span className="adm-sk" style={{ width: 180, height: 34, borderRadius: 999 }} />
+            <span className="adm-sk" style={{ width: 130, height: 34, borderRadius: 999 }} />
           </div>
         </header>
         <div className="adm-content">

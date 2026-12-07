@@ -18,6 +18,7 @@ function moveItem(list, index, dir) {
 export function OverviewEditor({
   content,
   source,
+  dirty,
   cloudinaryStatus,
   mediaCount,
   onNavigate,
@@ -25,106 +26,301 @@ export function OverviewEditor({
   saving,
 }) {
   const sections = [
-    ["process", "Process (3D)", content.process?.visible !== false],
-    ["about", "About", content.about?.visible !== false],
-    ["services", "Services", content.services?.visible !== false],
-    ["projects", "Projects", content.projects?.visible !== false],
-    ["stack", "Technology Stack", content.stack?.visible !== false],
-    ["statement", "Statement", content.statement?.visible !== false],
-    ["faq", "FAQ", content.faq?.visible !== false],
-    ["finale", "Contact / Finale", content.finale?.visible !== false],
+    ["hero", "Hero & Featured Card", "Headline, CTAs & directory", true],
+    ["spotlight", "Dual Spotlight", "Cloud & AI tinted cards", content.spotlight?.visible !== false],
+    ["suite", "VertexHand Suite", "Brand amber-gold band", content.suite?.visible !== false],
+    ["customers", "Our Customers", "Dual-row colorful marquee", content.customers?.visible !== false],
+    ["stack", "Engineering Stack", "Technology wordmark strip", content.stack?.visible !== false],
+    ["services", "Capabilities", `${content.services?.items?.length || 0} service cards`, content.services?.visible !== false],
+    ["projects", "Products & Work", `${content.projects?.items?.length || 0} portfolio items`, content.projects?.visible !== false],
+    ["about", "Core Values", "Elevated 2×2 value card", content.about?.visible !== false],
+    ["process", "Delivery Process", "Brand navy 5-step band", content.process?.visible !== false],
+    ["industries", "Industries", `${content.industries?.items?.length || 0} sector cells`, content.industries?.visible !== false],
+    ["labs", "Labs & Insights", `${content.labs?.insights?.length || 0} insight articles`, content.labs?.visible !== false],
+    ["faq", "FAQ Accordion", `${content.faq?.items?.length || 0} Q&A items`, content.faq?.visible !== false],
   ];
+
+  const projectsCount = content.projects?.items?.length || 0;
+  const clientsCount = content.customers?.items?.length || 0;
+  const servicesCount = content.services?.items?.length || 0;
+  const industriesCount = content.industries?.items?.length || 0;
+  const faqCount = content.faq?.items?.length || 0;
+  const visibleSections = sections.filter(([, , , v]) => v).length;
+  const hiddenSections = sections.length - visibleSections;
+  const totalEntities = projectsCount + clientsCount + servicesCount + industriesCount + faqCount;
+
+  const maxBar = Math.max(projectsCount, clientsCount, servicesCount, industriesCount, 1);
+  const barHeight = (val) => `${Math.max(28, Math.round((val / maxBar) * 110))}px`;
 
   return (
     <div className="adm-stack">
-      <div className="adm-stats">
-        <div className="adm-stat">
-          <span>Projects</span>
-          <strong>{content.projects?.items?.length || 0}</strong>
+      {/* Top 50/50 Signature Warm Cream & Vivid Orange Bento Cards */}
+      <div className="adm-bento-2">
+        <div className="adm-hero-cream">
+          <div className="adm-hero-card-top">
+            <h3>Content inventory</h3>
+            <button
+              type="button"
+              className="adm-hero-icon-btn"
+              title="Edit Products & Work"
+              onClick={() => onNavigate("projects")}
+            >
+              ↗
+            </button>
+          </div>
+
+          <div className="adm-bar-chart">
+            <div className="adm-bar-col">
+              <span className="adm-bar-num">{projectsCount}</span>
+              <span className="adm-bar-lbl">Products</span>
+              <div className="adm-bar-fill solid" style={{ height: barHeight(projectsCount) }} />
+            </div>
+            <div className="adm-bar-col">
+              <span className="adm-bar-num">{clientsCount}</span>
+              <span className="adm-bar-lbl">Clients</span>
+              <div className="adm-bar-fill dots" style={{ height: barHeight(clientsCount) }} />
+            </div>
+            <div className="adm-bar-col">
+              <span className="adm-bar-num">{servicesCount}</span>
+              <span className="adm-bar-lbl">Capabilities</span>
+              <div className="adm-bar-fill hatch" style={{ height: barHeight(servicesCount) }} />
+            </div>
+            <div className="adm-bar-col">
+              <span className="adm-bar-num">{industriesCount}</span>
+              <span className="adm-bar-lbl">Industries</span>
+              <div className="adm-bar-fill grad" style={{ height: barHeight(industriesCount) }} />
+            </div>
+          </div>
         </div>
-        <div className="adm-stat">
-          <span>Services</span>
-          <strong>{content.services?.items?.length || 0}</strong>
-        </div>
-        <div className="adm-stat">
-          <span>FAQ Items</span>
-          <strong>{content.faq?.items?.length || 0}</strong>
-        </div>
-        <div className="adm-stat">
-          <span>Cloudinary Media</span>
-          <strong>{mediaCount}</strong>
+
+        <div className="adm-hero-orange">
+          <div className="adm-hero-card-top">
+            <h3>Website mix</h3>
+            <button
+              type="button"
+              className="adm-hero-icon-btn"
+              title="Edit Brand Theme"
+              onClick={() => onNavigate("theme")}
+            >
+              ↗
+            </button>
+          </div>
+
+          <div className="adm-orange-body">
+            <ul className="adm-orange-legend">
+              <li>
+                <span className="adm-swatch grad" />
+                <span>Visible bands</span>
+                <strong>{visibleSections}</strong>
+              </li>
+              <li>
+                <span className="adm-swatch dots" />
+                <span>FAQ &amp; Insights</span>
+                <strong>{faqCount + (content.labs?.insights?.length || 0)}</strong>
+              </li>
+              <li>
+                <span className="adm-swatch hatch" />
+                <span>Media assets</span>
+                <strong>{mediaCount}</strong>
+              </li>
+              <li>
+                <span className="adm-swatch solid" />
+                <span>Hidden bands</span>
+                <strong>{hiddenSections}</strong>
+              </li>
+            </ul>
+
+            <div className="adm-half-pie-wrap" aria-hidden="true">
+              <span className="adm-pie-pill">{totalEntities}</span>
+              <svg viewBox="0 0 210 112" width="210" height="112">
+                <defs>
+                  <linearGradient id="admPieGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#161a2d" />
+                    <stop offset="100%" stopColor="#e88a14" />
+                  </linearGradient>
+                  <pattern id="admPieDots" width="6" height="6" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.15" fill="#161a2d" opacity="0.7" />
+                  </pattern>
+                  <pattern id="admPieHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                    <line x1="0" y1="0" x2="0" y2="7" stroke="#161a2d" strokeWidth="2.1" />
+                  </pattern>
+                </defs>
+                {/* Left gradient slice */}
+                <path d="M 105 112 L 15 112 A 90 90 0 0 1 92 23 Z" fill="url(#admPieGrad)" />
+                {/* Middle dotted slice */}
+                <path d="M 105 112 L 96 23 A 90 90 0 0 1 169 48 Z" fill="url(#admPieDots)" />
+                {/* Right hatched slice */}
+                <path d="M 105 112 L 171 52 A 90 90 0 0 1 195 112 Z" fill="url(#admPieHatch)" />
+              </svg>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="adm-card">
-        <div className="adm-card-head">
-          <div>
-            <h2>Backend &amp; Storage Status</h2>
-            <p>Live integration health for Firebase Auth, Firestore, and Cloudinary.</p>
+      {/* Middle Full-Width Tactile Sync Pipeline Card */}
+      <div className="adm-route-card">
+        <div className="adm-route-left">
+          <h3>Publishing &amp; Cloud Sync</h3>
+          <p className="adm-route-sub">
+            {visibleSections} active homepage bands · {dirty ? "Unsaved local draft ready to publish" : "All changes live"}
+          </p>
+          <p className="adm-route-meta">
+            Firebase Firestore real-time document sync paired with Cloudinary CDN asset storage
+          </p>
+
+          <div className="adm-route-chips">
+            <div className="adm-service-chip">
+              <span className="adm-service-icon">FS</span>
+              <div>
+                <strong>Firestore</strong>
+                <span>{isFirebaseConfigured ? `Connected (${source})` : "Local Preview"}</span>
+              </div>
+            </div>
+            <div className="adm-service-chip">
+              <span className="adm-service-icon">AU</span>
+              <div>
+                <strong>Firebase Auth</strong>
+                <span>{isFirebaseConfigured ? "Session active" : "Local Preview"}</span>
+              </div>
+            </div>
+            <div className="adm-service-chip">
+              <span className="adm-service-icon">CL</span>
+              <div>
+                <strong>Cloudinary</strong>
+                <span>{cloudinaryStatus?.configured ? cloudinaryStatus.mode : "Pending keys"}</span>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <div className="adm-route-visual">
           <button
             type="button"
-            className="adm-btn sm primary"
+            className="adm-route-jump"
+            title="Publish current state now"
             disabled={saving}
             onClick={() => onSaveNow(content)}
           >
-            {saving ? "Publishing..." : "Publish current state"}
+            ↗
           </button>
+          <svg viewBox="0 0 360 132" width="100%" height="132" aria-hidden="true">
+            <ellipse cx="95" cy="72" rx="68" ry="48" fill="#f1efe9" />
+            <ellipse cx="102" cy="72" rx="34" ry="26" fill="#f3cfa2" opacity="0.82" />
+            <ellipse cx="268" cy="70" rx="80" ry="52" fill="#f1efe9" />
+            <ellipse cx="264" cy="78" rx="30" ry="24" fill="#f3cfa2" opacity="0.82" />
+            <circle cx="294" cy="36" r="14" fill="#c7f0d8" />
+            <circle cx="294" cy="36" r="5" fill="#189852" />
+            <path
+              d="M 108 68 Q 186 30 264 76"
+              fill="none"
+              stroke="#6c7284"
+              strokeWidth="1.6"
+              strokeDasharray="4 6"
+            />
+            <circle cx="108" cy="68" r="5.5" fill="#15192b" />
+            <circle cx="264" cy="76" r="6.5" fill="#f28c18" stroke="#15192b" strokeWidth="2.2" />
+          </svg>
+          <span className="adm-route-pill">{dirty ? "Draft Ready" : "Live Synced"}</span>
+          <span className="adm-route-tag">{visibleSections} bands</span>
+        </div>
+      </div>
+
+      {/* Bottom 4-Column Tactile KPI Cards */}
+      <div className="adm-kpi-grid">
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-top">
+            <span>Products &amp; Work</span>
+            <span className="adm-kpi-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+            </span>
+          </div>
+          <div className="adm-kpi-val">{projectsCount}</div>
+          <div className="adm-kpi-trend">
+            <span className="adm-kpi-pill">Featured in Hero</span>
+          </div>
         </div>
 
-        <div className="adm-grid-3">
-          <div className="adm-item-box">
-            <span className="adm-nav-label" style={{ padding: 0 }}>Database</span>
-            <strong style={{ fontSize: 15 }}>Firebase Firestore</strong>
-            <span className={`adm-badge ${isFirebaseConfigured ? "ok" : "warn"}`} style={{ alignSelf: "flex-start" }}>
-              {isFirebaseConfigured ? `Connected (${source})` : "Local Preview Fallback"}
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-top">
+            <span>Capabilities</span>
+            <span className="adm-kpi-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+              </svg>
             </span>
           </div>
-          <div className="adm-item-box">
-            <span className="adm-nav-label" style={{ padding: 0 }}>Authentication</span>
-            <strong style={{ fontSize: 15 }}>Firebase Auth</strong>
-            <span className={`adm-badge ${isFirebaseConfigured ? "ok" : "warn"}`} style={{ alignSelf: "flex-start" }}>
-              {isFirebaseConfigured ? "Active" : "Local Preview Fallback"}
+          <div className="adm-kpi-val">{servicesCount}</div>
+          <div className="adm-kpi-trend">
+            <span className="adm-kpi-pill">4×3 directory</span>
+          </div>
+        </div>
+
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-top">
+            <span>Client Logos</span>
+            <span className="adm-kpi-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+              </svg>
             </span>
           </div>
-          <div className="adm-item-box">
-            <span className="adm-nav-label" style={{ padding: 0 }}>Media Storage</span>
-            <strong style={{ fontSize: 15 }}>Cloudinary</strong>
-            <span className={`adm-badge ${cloudinaryStatus?.configured ? "ok" : "warn"}`} style={{ alignSelf: "flex-start" }}>
-              {cloudinaryStatus?.configured ? `Connected (${cloudinaryStatus.mode})` : "Not configured"}
+          <div className="adm-kpi-val">{clientsCount}</div>
+          <div className="adm-kpi-trend">
+            <span className="adm-kpi-pill warm">Dual marquee</span>
+          </div>
+        </div>
+
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-top">
+            <span>Cloudinary Media</span>
+            <span className="adm-kpi-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </span>
+          </div>
+          <div className="adm-kpi-val">{mediaCount}</div>
+          <div className="adm-kpi-trend">
+            <span className={`adm-kpi-pill${cloudinaryStatus?.configured ? "" : " warm"}`}>
+              {cloudinaryStatus?.configured ? "CDN active" : "Setup pending"}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="adm-card">
-        <div className="adm-card-head">
-          <div>
-            <h2>Page Sections Map</h2>
-            <p>Jump straight into any section to edit copy, media, order, or visibility.</p>
-          </div>
-        </div>
-        <div className="adm-grid-2">
-          {sections.map(([id, label, visible]) => (
-            <div
+      {/* Sub-module Quick-Jump Cards */}
+      <div>
+        <h3 className="adm-submod-heading">Quick-edit sections</h3>
+        <div className="adm-submod-grid">
+          {sections.map(([id, label, desc, visible]) => (
+            <button
               key={id}
-              className="adm-item-box"
-              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
+              type="button"
+              className="adm-submod-card"
+              onClick={() => onNavigate(id)}
             >
+              <div className="adm-submod-top">
+                <div>
+                  <div className="adm-submod-title">{label}</div>
+                  <div className="adm-submod-meta">{desc}</div>
+                </div>
+                <span className="adm-submod-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </div>
               <div>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{label}</div>
-                <span className={`adm-badge ${visible ? "ok" : "warn"}`} style={{ marginTop: 6 }}>
+                <span className={`adm-badge ${visible ? "ok" : "warn"}`}>
                   {visible ? "Visible" : "Hidden"}
                 </span>
               </div>
-              <button
-                type="button"
-                className="adm-btn sm"
-                onClick={() => onNavigate(id)}
-              >
-                Edit section →
-              </button>
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -233,13 +429,14 @@ export function MetaEditor({ data, onChange, onUploadFile, mediaAssets }) {
 export function ThemeEditor({ data, onChange }) {
   const set = (key, val) => onChange({ ...data, [key]: val });
   const palette = [
+    ["blue", "Brand Deep Navy (--blue & Process Band)"],
+    ["gold", "Brand Amber Gold (--gold & Suite Band)"],
+    ["accent", "Primary Crimson CTA (--accent)"],
     ["bg", "Hero & Soft Canvas (--bg)"],
     ["paper", "Pure White Surface (--paper)"],
-    ["accent", "Primary Crimson CTA (--accent)"],
     ["soft", "Soft Grey Band Surface (--soft)"],
     ["ink", "Primary Ink (--ink)"],
     ["muted", "Muted Body Copy (--muted)"],
-    ["gold", "Suite Banner Yellow (--gold)"],
   ];
 
   return (
@@ -247,15 +444,15 @@ export function ThemeEditor({ data, onChange }) {
       <div className="adm-card">
         <div className="adm-card-head">
           <div>
-            <h2>Color Palette</h2>
-            <p>Updates CSS custom properties across the entire page and syncs the 3D WebGL scene background &amp; accent.</p>
+            <h2>Brand Color Identity</h2>
+            <p>Updates live CSS design tokens across every band, button, and accent on the public website.</p>
           </div>
           <button
             type="button"
             className="adm-btn sm"
             onClick={() => onChange({ ...DEFAULT_CONTENT.theme })}
           >
-            Reset theme colors
+            Reset VertexHand brand colors
           </button>
         </div>
 
@@ -272,7 +469,7 @@ export function ThemeEditor({ data, onChange }) {
                 />
                 <input
                   className="adm-input adm-mono"
-                  value={data[key] || ""}
+                  value={data[key] || DEFAULT_CONTENT.theme[key] || ""}
                   onChange={(e) => set(key, e.target.value)}
                 />
               </div>
@@ -284,38 +481,19 @@ export function ThemeEditor({ data, onChange }) {
       <div className="adm-card">
         <div className="adm-card-head">
           <div>
-            <h2>3D Scene &amp; Atmosphere</h2>
-            <p>Toggle the interactive Three.js diorama, vignette, and subtle film grain overlay.</p>
+            <h2>Motion &amp; Scroll Behavior</h2>
+            <p>Control repeating scroll entrance animations and the top scroll progress bar (respects user reduced-motion preferences).</p>
           </div>
         </div>
         <div className="adm-stack">
           <label className="adm-toggle">
             <input
               type="checkbox"
-              checked={data.sceneEnabled !== false}
-              onChange={(e) => set("sceneEnabled", e.target.checked)}
+              checked={data.scrollAnimations !== false}
+              onChange={(e) => set("scrollAnimations", e.target.checked)}
             />
-            <span>Enable 3D WebGL clay diorama behind Hero &amp; Process</span>
+            <span>Enable repeating scroll animations &amp; navbar progress bar</span>
           </label>
-          <label className="adm-toggle">
-            <input
-              type="checkbox"
-              checked={data.vignetteEnabled !== false}
-              onChange={(e) => set("vignetteEnabled", e.target.checked)}
-            />
-            <span>Enable soft radial vignette over 3D scene</span>
-          </label>
-          <div className="adm-field" style={{ maxWidth: 360 }}>
-            <label>Film Grain Opacity ({Math.round((data.grainOpacity ?? 0.07) * 100)}%)</label>
-            <input
-              type="range"
-              min="0"
-              max="0.2"
-              step="0.01"
-              value={data.grainOpacity ?? 0.07}
-              onChange={(e) => set("grainOpacity", Number(e.target.value))}
-            />
-          </div>
         </div>
       </div>
     </div>
@@ -409,36 +587,13 @@ export function NavEditor({ data, onChange }) {
       <div className="adm-card">
         <div className="adm-card-head">
           <div>
-            <h2>Right Action Buttons</h2>
-            <p>Secondary soft pill and primary dark pill in the navbar.</p>
+            <h2>Primary Navbar CTA &amp; Optional Link</h2>
+            <p>Right-aligned crimson button (outlined over Hero, solid after scrolling) and optional extra nav link.</p>
           </div>
         </div>
         <div className="adm-grid-2">
           <div className="adm-item-box">
-            <strong>Secondary Pill (soft)</strong>
-            <div className="adm-field">
-              <label>Label</label>
-              <input
-                className="adm-input"
-                value={data.secondaryCta?.label || ""}
-                onChange={(e) =>
-                  set("secondaryCta", { ...data.secondaryCta, label: e.target.value })
-                }
-              />
-            </div>
-            <div className="adm-field">
-              <label>Href</label>
-              <input
-                className="adm-input adm-mono"
-                value={data.secondaryCta?.href || ""}
-                onChange={(e) =>
-                  set("secondaryCta", { ...data.secondaryCta, href: e.target.value })
-                }
-              />
-            </div>
-          </div>
-          <div className="adm-item-box">
-            <strong>Primary Pill (dark)</strong>
+            <strong>Primary CTA Button (Crimson)</strong>
             <div className="adm-field">
               <label>Label</label>
               <input
@@ -460,6 +615,31 @@ export function NavEditor({ data, onChange }) {
               />
             </div>
           </div>
+          <div className="adm-item-box">
+            <strong>Optional Secondary Link (leave blank to hide)</strong>
+            <div className="adm-field">
+              <label>Label</label>
+              <input
+                className="adm-input"
+                placeholder="Optional extra link..."
+                value={data.secondaryCta?.label || ""}
+                onChange={(e) =>
+                  set("secondaryCta", { ...data.secondaryCta, label: e.target.value })
+                }
+              />
+            </div>
+            <div className="adm-field">
+              <label>Href</label>
+              <input
+                className="adm-input adm-mono"
+                placeholder="#stack"
+                value={data.secondaryCta?.href || ""}
+                onChange={(e) =>
+                  set("secondaryCta", { ...data.secondaryCta, href: e.target.value })
+                }
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -470,43 +650,108 @@ export function HeroEditor({ data, onChange }) {
   const set = (key, val) => onChange({ ...data, [key]: val });
 
   return (
-    <div className="adm-card">
-      <div className="adm-card-head">
-        <div>
-          <h2>Hero Section</h2>
-          <p>Opening headline over the 3D city diorama, subheadline, and bottom scroll cue.</p>
+    <div className="adm-stack">
+      <div className="adm-card">
+        <div className="adm-card-head">
+          <div>
+            <h2>Hero Headline &amp; Value Proposition</h2>
+            <p>Instant-rendering, SEO-first hero headline paired with the floating Featured Products &amp; Work directory card.</p>
+          </div>
         </div>
-      </div>
-      <div className="adm-stack">
-        <div className="adm-field">
-          <label>
-            Headline Lines <span className="adm-help">Each line animates in sequentially</span>
-          </label>
-          <textarea
-            className="adm-textarea"
-            value={(data.headingLines || []).join("\n")}
-            onChange={(e) => set("headingLines", e.target.value.split("\n"))}
-          />
-        </div>
-        <div className="adm-field">
-          <label>Subtitle Paragraph</label>
-          <textarea
-            className="adm-textarea"
-            value={data.subtitle || ""}
-            onChange={(e) => set("subtitle", e.target.value)}
-          />
-        </div>
-        <div className="adm-grid-2">
+        <div className="adm-stack">
           <div className="adm-field">
-            <label>Scroll Cue Label</label>
+            <label>
+              Headline Lines (&lt;h1&gt;) <span className="adm-help">One line per row</span>
+            </label>
+            <textarea
+              className="adm-textarea"
+              value={(data.headingLines || []).join("\n")}
+              onChange={(e) => set("headingLines", e.target.value.split("\n"))}
+            />
+          </div>
+          <div className="adm-field">
+            <label>Subtitle Paragraph</label>
+            <textarea
+              className="adm-textarea"
+              value={data.subtitle || ""}
+              onChange={(e) => set("subtitle", e.target.value)}
+            />
+          </div>
+          <div className="adm-field">
+            <label>
+              Highlights Strip <span className="adm-help">Separate items with ·</span>
+            </label>
             <input
               className="adm-input"
               value={data.scrollCueText || ""}
               onChange={(e) => set("scrollCueText", e.target.value)}
             />
           </div>
+          <div className="adm-grid-2">
+            <div className="adm-field">
+              <label>Primary CTA Label (Red Button)</label>
+              <input
+                className="adm-input"
+                value={data.primaryCtaLabel || ""}
+                onChange={(e) => set("primaryCtaLabel", e.target.value)}
+              />
+            </div>
+            <div className="adm-field">
+              <label>Primary CTA Target</label>
+              <input
+                className="adm-input adm-mono"
+                value={data.primaryCtaHref || ""}
+                onChange={(e) => set("primaryCtaHref", e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="adm-grid-2">
+            <div className="adm-field">
+              <label>Secondary Link Label</label>
+              <input
+                className="adm-input"
+                value={data.secondaryCtaLabel || ""}
+                onChange={(e) => set("secondaryCtaLabel", e.target.value)}
+              />
+            </div>
+            <div className="adm-field">
+              <label>Secondary Link Target</label>
+              <input
+                className="adm-input adm-mono"
+                value={data.secondaryCtaHref || ""}
+                onChange={(e) => set("secondaryCtaHref", e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="adm-card">
+        <div className="adm-card-head">
+          <div>
+            <h2>Right Floating Directory Card</h2>
+            <p>Automatically showcases your first 6 items from Products &amp; Work. Customize the card header and footer link below.</p>
+          </div>
+        </div>
+        <div className="adm-grid-3">
           <div className="adm-field">
-            <label>Scroll Cue Target</label>
+            <label>Card Eyebrow Heading</label>
+            <input
+              className="adm-input"
+              value={data.featuredHeading || ""}
+              onChange={(e) => set("featuredHeading", e.target.value)}
+            />
+          </div>
+          <div className="adm-field">
+            <label>Bottom Link Label</label>
+            <input
+              className="adm-input"
+              value={data.featuredFootLabel || ""}
+              onChange={(e) => set("featuredFootLabel", e.target.value)}
+            />
+          </div>
+          <div className="adm-field">
+            <label>Bottom Link Target</label>
             <input
               className="adm-input adm-mono"
               value={data.scrollCueHref || ""}
@@ -519,9 +764,10 @@ export function HeroEditor({ data, onChange }) {
   );
 }
 
-export function ProcessEditor({ data, onChange }) {
+export function ProcessEditor({ data, statement, onChange, onStatementChange }) {
   const steps = data.steps || [];
   const set = (key, val) => onChange({ ...data, [key]: val });
+  const setStmt = (key, val) => onStatementChange?.({ ...statement, [key]: val });
 
   const updateStep = (idx, patch) =>
     set(
@@ -530,23 +776,71 @@ export function ProcessEditor({ data, onChange }) {
     );
 
   return (
-    <div className="adm-card">
-      <div className="adm-card-head">
-        <div>
-          <h2>Pinned 3D Process Steps</h2>
-          <p>
-            Each step corresponds to a 3D camera station (Discover → Design → Build → Launch → Support). 5 steps align best with the 3D diorama choreography.
-          </p>
+    <div className="adm-stack">
+      {statement && onStatementChange && (
+        <div className="adm-card">
+          <div className="adm-card-head">
+            <div>
+              <h2>Delivery Process Band Header (Brand Navy)</h2>
+              <p>Heading, intro paragraph, and bottom white-outline CTA inside the #1b235e process band.</p>
+            </div>
+            <label className="adm-toggle">
+              <input
+                type="checkbox"
+                checked={data.visible !== false}
+                onChange={(e) => set("visible", e.target.checked)}
+              />
+              <span>Section visible</span>
+            </label>
+          </div>
+          <div className="adm-stack">
+            <div className="adm-field">
+              <label>Heading Lines</label>
+              <textarea
+                className="adm-textarea"
+                style={{ minHeight: 56 }}
+                value={(statement.headingLines || []).join("\n")}
+                onChange={(e) => setStmt("headingLines", e.target.value.split("\n"))}
+              />
+            </div>
+            <div className="adm-field">
+              <label>Intro Statement</label>
+              <textarea
+                className="adm-textarea"
+                value={statement.lede || ""}
+                onChange={(e) => setStmt("lede", e.target.value)}
+              />
+            </div>
+            <div className="adm-grid-2">
+              <div className="adm-field">
+                <label>Bottom CTA Button Label</label>
+                <input
+                  className="adm-input"
+                  value={statement.ctaLabel || ""}
+                  onChange={(e) => setStmt("ctaLabel", e.target.value)}
+                />
+              </div>
+              <div className="adm-field">
+                <label>Bottom CTA Target</label>
+                <input
+                  className="adm-input adm-mono"
+                  value={statement.ctaHref || ""}
+                  onChange={(e) => setStmt("ctaHref", e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
         </div>
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <label className="adm-toggle">
-            <input
-              type="checkbox"
-              checked={data.visible !== false}
-              onChange={(e) => set("visible", e.target.checked)}
-            />
-            <span>Visible</span>
-          </label>
+      )}
+
+      <div className="adm-card">
+        <div className="adm-card-head">
+          <div>
+            <h2>Sequential Delivery Steps ({steps.length})</h2>
+            <p>
+              Reveals one by one on scroll with brand amber-gold numerals (01 → 05).
+            </p>
+          </div>
           <button
             type="button"
             className="adm-btn sm primary"
@@ -560,61 +854,61 @@ export function ProcessEditor({ data, onChange }) {
             + Add step
           </button>
         </div>
-      </div>
 
-      <div className="adm-item-list">
-        {steps.map((step, idx) => (
-          <div className="adm-item-box" key={idx}>
-            <div className="adm-item-bar">
-              <span className="adm-item-title">
-                <span className="adm-item-idx">{String(idx + 1).padStart(2, "0")}</span>
-                {step.title || "Untitled step"}
-              </span>
-              <div className="adm-item-actions">
-                <button
-                  type="button"
-                  className="adm-btn icon-only"
-                  disabled={idx === 0}
-                  onClick={() => set("steps", moveItem(steps, idx, -1))}
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  className="adm-btn icon-only"
-                  disabled={idx === steps.length - 1}
-                  onClick={() => set("steps", moveItem(steps, idx, 1))}
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  className="adm-btn sm danger"
-                  disabled={steps.length <= 1}
-                  onClick={() => set("steps", steps.filter((_, i) => i !== idx))}
-                >
-                  Remove
-                </button>
+        <div className="adm-item-list">
+          {steps.map((step, idx) => (
+            <div className="adm-item-box" key={idx}>
+              <div className="adm-item-bar">
+                <span className="adm-item-title">
+                  <span className="adm-item-idx">{String(idx + 1).padStart(2, "0")}</span>
+                  {step.title || "Untitled step"}
+                </span>
+                <div className="adm-item-actions">
+                  <button
+                    type="button"
+                    className="adm-btn icon-only"
+                    disabled={idx === 0}
+                    onClick={() => set("steps", moveItem(steps, idx, -1))}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="adm-btn icon-only"
+                    disabled={idx === steps.length - 1}
+                    onClick={() => set("steps", moveItem(steps, idx, 1))}
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    className="adm-btn sm danger"
+                    disabled={steps.length <= 1}
+                    onClick={() => set("steps", steps.filter((_, i) => i !== idx))}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+              <div className="adm-field">
+                <label>Step Title</label>
+                <input
+                  className="adm-input"
+                  value={step.title || ""}
+                  onChange={(e) => updateStep(idx, { title: e.target.value })}
+                />
+              </div>
+              <div className="adm-field">
+                <label>Step Description</label>
+                <textarea
+                  className="adm-textarea"
+                  value={step.text || ""}
+                  onChange={(e) => updateStep(idx, { text: e.target.value })}
+                />
               </div>
             </div>
-            <div className="adm-field">
-              <label>Step Title</label>
-              <input
-                className="adm-input"
-                value={step.title || ""}
-                onChange={(e) => updateStep(idx, { title: e.target.value })}
-              />
-            </div>
-            <div className="adm-field">
-              <label>Step Description</label>
-              <textarea
-                className="adm-textarea"
-                value={step.text || ""}
-                onChange={(e) => updateStep(idx, { text: e.target.value })}
-              />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -635,8 +929,8 @@ export function AboutEditor({ data, onChange }) {
       <div className="adm-card">
         <div className="adm-card-head">
           <div>
-            <h2>About Section Header</h2>
-            <p>The first white sheet section that rises over the 3D scene.</p>
+            <h2>Core Values Card Header</h2>
+            <p>Elevated centered white card overlapping the subtle geometric backdrop.</p>
           </div>
           <label className="adm-toggle">
             <input

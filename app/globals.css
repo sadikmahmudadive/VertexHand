@@ -722,6 +722,28 @@ h1, h2, h3, h4 {
   width: auto;
   font-family: var(--sans);
 }
+.z-logo-img {
+  display: block;
+  height: 32px;
+  width: auto;
+  max-width: 170px;
+  object-fit: contain;
+}
+.z-logo-wordmark-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.z-logo-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: none;
+}
 .z-logo-item:hover,
 .z-logo-item:focus-visible {
   opacity: 1;

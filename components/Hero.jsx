@@ -49,6 +49,10 @@ export default function Hero({
       : DEFAULT_CONTENT.hero.headingLines;
 
   const featuredApps = (Array.isArray(projects?.items) ? projects.items : []).slice(0, 6);
+  const noteText =
+    data?.scrollCueText ||
+    "Custom ERP, SaaS & Mobile · AI & Workflow Automation · Managed Cloud & Support";
+  const noteParts = noteText.split("·").map((s) => s.trim()).filter(Boolean);
 
   return (
     <section className="z-hero" id="hero" aria-labelledby="hero-heading">
@@ -66,25 +70,30 @@ export default function Hero({
           {data?.subtitle && <p className="z-hero-lead">{data.subtitle}</p>}
 
           <div className="z-hero-actions">
-            <a className="z-btn red" href="#contact">
-              Start a project <span aria-hidden="true">›</span>
+            <a className="z-btn red" href={data?.primaryCtaHref || "#contact"}>
+              {data?.primaryCtaLabel || "Start a project"} <span aria-hidden="true">›</span>
             </a>
-            <a className="z-link" href="#labs">
-              Estimate ROI &amp; scope <span aria-hidden="true">›</span>
+            <a className="z-link" href={data?.secondaryCtaHref || "#labs"}>
+              {data?.secondaryCtaLabel || "Estimate ROI & scope"} <span aria-hidden="true">›</span>
             </a>
           </div>
 
-          <div className="z-hero-note" aria-label="Core studio highlights">
-            <span>Custom ERP, SaaS &amp; Mobile</span>
-            <span>·</span>
-            <span>AI &amp; Workflow Automation</span>
-            <span>·</span>
-            <span>Managed Cloud &amp; Support</span>
-          </div>
+          {noteParts.length > 0 && (
+            <div className="z-hero-note" aria-label="Core studio highlights">
+              {noteParts.map((part, idx) => (
+                <span key={`${part}-${idx}`}>
+                  {idx > 0 ? "·  " : ""}
+                  {part}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         <aside className="z-featured-card" aria-label="Featured products and work">
-          <div className="z-featured-head">Featured Products &amp; Work</div>
+          <div className="z-featured-head">
+            {data?.featuredHeading || "Featured Products & Work"}
+          </div>
 
           <div className="z-featured-grid">
             {featuredApps.map((app, i) => {
@@ -125,8 +134,8 @@ export default function Hero({
           </div>
 
           <div className="z-featured-foot">
-            <a className="z-link" href="#projects">
-              Explore all products &amp; work <span aria-hidden="true">›</span>
+            <a className="z-link" href={data?.scrollCueHref || "#projects"}>
+              {data?.featuredFootLabel || "Explore all products & work"} <span aria-hidden="true">›</span>
             </a>
           </div>
         </aside>
