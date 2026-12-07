@@ -1,15 +1,15 @@
 /* Zoho-style Dual Tinted Spotlight Cards (50/50 split directly below the Hero).
-   Left: Pale Blue (#F3F7FD) Full-Stack Cloud & SaaS spotlight.
+   Left: Soft Navy-Tinted (#F2F3FA) Full-Stack Cloud & SaaS spotlight.
    Right: Pale Lavender (#FBF3FA) AI & Automation Studio spotlight. */
 
 export default function DualSpotlight() {
   return (
     <section className="z-dual-wrap" aria-label="Core engineering platforms">
       <div className="container z-dual-grid">
-        <article className="z-spot-card blue">
+        <article className="z-spot-card blue" data-sr="left">
           <span className="z-spot-tag">Cloud &amp; SaaS</span>
           <div className="z-spot-brand">
-            <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "#056cb8" }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "#1b235e" }}>
               <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
             </svg>
             <span>VertexHand Cloud</span>
@@ -24,7 +24,7 @@ export default function DualSpotlight() {
           </a>
         </article>
 
-        <article className="z-spot-card lavender">
+        <article className="z-spot-card lavender" data-sr="right">
           <span className="z-spot-tag">AI &amp; Automation</span>
           <div className="z-spot-brand">
             <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "#9b3fb5" }}>

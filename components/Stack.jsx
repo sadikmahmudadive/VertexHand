@@ -10,14 +10,14 @@ export default function Stack({ data = DEFAULT_CONTENT.stack }) {
 
   return (
     <section className="z-trust-band" id="stack" aria-label={data?.kicker || "Engineering stack"}>
-      <div className="container">
+      <div className="container" data-sr="up">
         <div className="z-eyebrow">
           {data?.kicker || "Production technologies powering our platforms"}
         </div>
 
         <div className="z-logo-strip" role="list">
           {tools.map((tool, i) => (
-            <span className="z-logo-word" role="listitem" key={`${tool}-${i}`}>
+            <span className="z-logo-word" role="listitem" data-sr="up" key={`${tool}-${i}`}>
               {tool}
             </span>
           ))}

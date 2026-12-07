@@ -13,7 +13,7 @@ export default function Finale({ data = DEFAULT_CONTENT.finale }) {
 
   return (
     <section className="z-cta-band" id="contact" aria-labelledby="cta-heading">
-      <div className="container">
+      <div className="container" data-sr="scale">
         <div className="z-eyebrow">Get Started</div>
         <h2 id="cta-heading">{lines.join(" ")}</h2>
         {data?.lede && <p>{data.lede}</p>}

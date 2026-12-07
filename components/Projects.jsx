@@ -61,7 +61,7 @@ export default function Projects({
     <>
       <section className="z-proj-band" id="projects" aria-labelledby="projects-heading">
         <div className="container">
-          <div className="z-sec-head">
+          <div className="z-sec-head" data-sr="up">
             <div>
               <div className="z-eyebrow">{data?.kicker || "Products & Selected Work"}</div>
               <h2 className="z-h2" id="projects-heading">
@@ -90,6 +90,7 @@ export default function Projects({
               <article
                 key={p.id}
                 className="z-proj-card"
+                data-sr="up"
                 tabIndex={0}
                 role="button"
                 aria-label={`${p.title} — view details`}

@@ -1,8 +1,7 @@
 import { DEFAULT_CONTENT } from "@/lib/defaultContent";
 
-/* Authoritative Full-Bleed Cobalt Blue Craft & 5-Step Delivery Process Band (#1D66D0),
-   inspired by zoho.com's iconic blue scale/trust section with warm gold step numerals
-   and crisp white outline CTA. */
+/* Authoritative Full-Bleed Brand Deep-Navy Craft & 5-Step Delivery Process Band (#1B235E),
+   with brand amber-gold (#FFB300) step numerals and crisp white outline CTA. */
 
 export default function Process({
   data = DEFAULT_CONTENT.process,
@@ -27,7 +26,7 @@ export default function Process({
       aria-label={data?.ariaLabel || "How we build and deliver software"}
     >
       <div className="container">
-        <div className="z-blue-head">
+        <div className="z-blue-head" data-sr="up">
           <div className="z-eyebrow">Engineering &amp; Delivery Process</div>
           <h2>{headingLines.join(" ")}</h2>
           {statement?.lede && <p>{statement.lede}</p>}
@@ -35,7 +34,7 @@ export default function Process({
 
         <ol className="z-blue-steps" style={{ listStyle: "none" }}>
           {steps.map((step, i) => (
-            <li className="z-blue-step" key={`${step.title}-${i}`}>
+            <li className="z-blue-step" data-sr="step" key={`${step.title}-${i}`}>
               <span className="z-blue-num">{String(i + 1).padStart(2, "0")}</span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
@@ -43,7 +42,7 @@ export default function Process({
           ))}
         </ol>
 
-        <div className="z-blue-foot">
+        <div className="z-blue-foot" data-sr="up" data-sr-delay="260">
           <a
             className="z-btn white-outline"
             href={statement?.ctaHref || "#projects"}

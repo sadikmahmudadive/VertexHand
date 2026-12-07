@@ -16,7 +16,7 @@ export default function Faq({ data = DEFAULT_CONTENT.faq }) {
   return (
     <section className="z-faq-band" id="faq" aria-labelledby="faq-heading">
       <div className="container z-faq-grid">
-        <div>
+        <div data-sr="left">
           <div className="z-eyebrow">Frequently Asked Questions</div>
           <h2 className="z-h2" id="faq-heading">
             {lines.join(" ")}
@@ -34,6 +34,7 @@ export default function Faq({ data = DEFAULT_CONTENT.faq }) {
               <div
                 key={`${item.question}-${i}`}
                 className={`z-faq-row${isOpen ? " on" : ""}`}
+                data-sr="up"
               >
                 <button
                   type="button"

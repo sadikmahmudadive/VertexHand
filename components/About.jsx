@@ -19,7 +19,7 @@ export default function About({ data = DEFAULT_CONTENT.about }) {
       <div className="z-values-backdrop" aria-hidden="true" />
 
       <div className="container">
-        <div className="z-values-card">
+        <div className="z-values-card" data-sr="scale">
           <div className="z-values-card-head">
             <div className="z-eyebrow">{data?.kicker || "Core Values & Craft"}</div>
             <h2 className="z-h2" id="values-heading">
@@ -30,7 +30,7 @@ export default function About({ data = DEFAULT_CONTENT.about }) {
           {features.length > 0 && (
             <div className="z-values-grid">
               {features.map((f, i) => (
-                <article className="z-value-item" key={`${f.title}-${i}`}>
+                <article className="z-value-item" data-sr="up" key={`${f.title}-${i}`}>
                   <svg
                     viewBox="0 0 64 64"
                     aria-hidden="true"

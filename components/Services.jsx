@@ -16,7 +16,7 @@ export default function Services({ data = DEFAULT_CONTENT.services }) {
   return (
     <section className="z-svc-band" id="services" aria-labelledby="services-heading">
       <div className="container">
-        <div className="z-sec-head">
+        <div className="z-sec-head" data-sr="up">
           <div>
             <div className="z-eyebrow">{data?.kicker || "Capabilities"}</div>
             <h2 className="z-h2" id="services-heading">
@@ -34,7 +34,7 @@ export default function Services({ data = DEFAULT_CONTENT.services }) {
 
         <div className="z-svc-grid" role="list">
           {items.map((item, i) => (
-            <article className="z-svc-card" role="listitem" key={`${item.title}-${i}`}>
+            <article className="z-svc-card" role="listitem" data-sr="up" key={`${item.title}-${i}`}>
               <div className="z-svc-icon" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"

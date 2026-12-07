@@ -1,4 +1,4 @@
-/* Signature Warm Golden-Yellow All-in-One Suite Band (#FED600), inspired by zoho.com's Zoho One section.
+/* Brand Amber-Gold All-in-One Suite Band (#FFB300), inspired by zoho.com's Zoho One section.
    Features a 2-column grid split by a subtle vertical dashed rule:
    Left: Isometric wireframe cube emblem + VertexHand Suite positioning + crimson red CTA.
    Right: Black circular quote badge + engineering philosophy quote + studio leadership attribution. */
@@ -7,7 +7,7 @@ export default function SuiteBanner() {
   return (
     <section className="z-suite-band" aria-label="VertexHand Connected Ecosystem">
       <div className="container z-suite-grid">
-        <div className="z-suite-left">
+        <div className="z-suite-left" data-sr="left">
           <div className="z-suite-cube" aria-hidden="true">
             <svg viewBox="0 0 64 64">
               <polygon points="32 6 56 20 56 44 32 58 8 44 8 20" />
@@ -33,7 +33,7 @@ export default function SuiteBanner() {
           </div>
         </div>
 
-        <div className="z-suite-right">
+        <div className="z-suite-right" data-sr="right" data-sr-delay="110">
           <div className="z-quote-badge" aria-hidden="true">
             &ldquo;
           </div>

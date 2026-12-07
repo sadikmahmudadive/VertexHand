@@ -180,7 +180,7 @@ Suggested Delivery Approach:
       {/* ── Industries Matrix (#FFFFFF) ── */}
       <section className="z-ind-band" id="industries" aria-labelledby="industries-heading">
         <div className="container">
-          <div className="z-sec-head">
+          <div className="z-sec-head" data-sr="up">
             <div>
               <div className="z-eyebrow">Industries We Serve</div>
               <h2 className="z-h2" id="industries-heading">
@@ -198,7 +198,7 @@ Suggested Delivery Approach:
 
           <div className="z-ind-grid" role="list">
             {INDUSTRIES.map((ind, idx) => (
-              <article className="z-ind-cell" role="listitem" key={ind.name}>
+              <article className="z-ind-cell" role="listitem" data-sr="up" key={ind.name}>
                 <div className="z-ind-top">
                   <span className="z-ind-num">{String(idx + 1).padStart(2, "0")}</span>
                   <span className="z-ind-tag">{ind.solution}</span>
@@ -214,7 +214,7 @@ Suggested Delivery Approach:
       {/* ── VertexHand Labs: Interactive Calculators & Insights (#F5F7FA) ── */}
       <section className="z-labs-band" id="labs" aria-labelledby="labs-heading">
         <div className="container">
-          <div className="z-sec-head">
+          <div className="z-sec-head" data-sr="up">
             <div>
               <div className="z-eyebrow">VertexHand Labs</div>
               <h2 className="z-h2" id="labs-heading">
@@ -247,7 +247,7 @@ Suggested Delivery Approach:
             ))}
           </div>
 
-          <div className="z-labs-panel">
+          <div className="z-labs-panel" data-sr="scale">
             {tab === "roi" && (
               <div className="z-labs-grid">
                 <div className="z-labs-form">
@@ -608,6 +608,7 @@ Suggested Delivery Approach:
                 <article
                   key={art.id}
                   className="z-insight-card"
+                  data-sr="up"
                   onClick={() => setActiveInsight(activeInsight === art.id ? null : art.id)}
                 >
                   <div className="z-insight-top">

@@ -72,6 +72,7 @@ export default function Nav({ data = DEFAULT_CONTENT.nav, meta = DEFAULT_CONTENT
             </button>
           </div>
         </div>
+        <div id="zScrollProgress" className="z-scroll-progress" aria-hidden="true" />
       </header>
 
       <nav

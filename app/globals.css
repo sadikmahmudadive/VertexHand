@@ -1,7 +1,7 @@
 /* VertexHand — Enterprise SaaS Design System inspired by zoho.com
-   Crisp light alternation (#ffffff / #f8f9fb / #f5f7fa), signature golden-yellow
-   suite band (#fed600), authoritative cobalt-blue craft band (#1d66d0), disciplined
-   crimson-red primary CTAs (#f0483e) vs cobalt-blue secondary links (#056cb8),
+   Crisp light alternation (#ffffff / #f8f9fb / #f5f7fa), brand amber-gold
+   suite band (#ffb300), authoritative brand deep-navy craft band (#1b235e),
+   disciplined crimson-red primary CTAs (#f0483e) vs brand navy links (#1b235e),
    regular-weight editorial headings, 3px button corners, hairline borders, zero bloat. */
 
 :root {
@@ -13,9 +13,9 @@
   --muted: #555555;
   --accent: #f0483e;       /* Primary crimson red CTA */
   --accent-hover: #d9362c;
-  --blue: #056cb8;         /* Secondary cobalt blue actions & links */
-  --blue-band: #1d66d0;    /* Authoritative royal/cobalt blue scale band */
-  --gold: #fed600;         /* Signature warm golden yellow suite band */
+  --blue: #1b235e;         /* Brand deep navy secondary actions & links */
+  --blue-band: #1b235e;    /* Brand deep navy scale & process band */
+  --gold: #ffb300;         /* Brand amber gold suite band */
   --green: #22a06b;
   --dark-strip: #0b0d17;
   --line: #e6e8ee;
@@ -177,6 +177,18 @@ h1, h2, h3, h4 {
   height: 68px;
   display: flex;
   align-items: center;
+}
+.z-scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--gold);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
 }
 .z-nav-inner {
   display: flex;
@@ -458,8 +470,8 @@ h1, h2, h3, h4 {
   align-items: center;
 }
 .z-spot-card.blue {
-  background: #f3f7fd;
-  border: 1px solid #dce7f7;
+  background: #f2f3fa;
+  border: 1px solid #d9dcf0;
 }
 .z-spot-card.lavender {
   background: #fbf3fa;
@@ -514,7 +526,7 @@ h1, h2, h3, h4 {
   .z-spot-card { padding: 42px 24px 32px; }
 }
 
-/* ── Section 3: Signature Warm Golden-Yellow All-in-One Suite Band (#FED600) ── */
+/* ── Section 3: Brand Amber-Gold All-in-One Suite Band (#FFB300) ── */
 .z-suite-band {
   background: var(--gold);
   color: #111111;
@@ -621,9 +633,143 @@ h1, h2, h3, h4 {
   .z-suite-left { flex-direction: column; gap: 14px; }
 }
 
-/* ── Section 4: White Trust / Tech Stack Strip (#FFFFFF) ── */
-.z-trust-band {
+/* ── Section 3.5: Our Customers Monochrome Dual-Row Logo Marquee (#FFFFFF) ── */
+.z-customers-band {
   background: var(--paper);
+  padding: clamp(54px, 7vh, 78px) 0;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.z-customers-head {
+  max-width: 620px;
+  margin: 0 auto 32px;
+}
+.z-customers-title {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.z-marquee-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.z-marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 0;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+}
+@keyframes z-marquee-scroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes z-marquee-scroll-reverse {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.z-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: z-marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+.z-marquee-track.reverse {
+  animation: z-marquee-scroll-reverse 38s linear infinite;
+}
+.z-marquee:hover .z-marquee-track,
+.z-marquee:focus-within .z-marquee-track {
+  animation-play-state: paused;
+}
+/* Identical seam spacing: padding-right === gap (3.5rem = 3.5rem) for zero loop stutter */
+.z-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 3.5rem;
+  padding-right: 3.5rem;
+  flex-shrink: 0;
+}
+.z-logo-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  flex-shrink: 0;
+  opacity: 0.92;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.z-logo-item svg {
+  display: block;
+  height: 30px;
+  width: auto;
+  font-family: var(--sans);
+}
+.z-logo-item:hover,
+.z-logo-item:focus-visible {
+  opacity: 1;
+  transform: translateY(-2px) scale(1.03);
+  outline: none;
+}
+.z-customers-foot {
+  margin-top: 30px;
+}
+
+@media (max-width: 640px) {
+  .z-marquee-group {
+    gap: 2.25rem;
+    padding-right: 2.25rem;
+  }
+  .z-logo-item svg {
+    height: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .z-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .z-marquee[aria-hidden="true"] {
+    display: none;
+  }
+  .z-marquee-track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+  }
+  .z-marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+    gap: 1.5rem 2.5rem;
+    flex-shrink: 1;
+  }
+  .z-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* ── Section 4: Soft Off-White Trust / Tech Stack Strip (#F8F9FB) ── */
+.z-trust-band {
+  background: var(--bg);
   padding: clamp(52px, 6.5vh, 74px) 0;
   border-bottom: 1px solid var(--line);
   text-align: center;
@@ -675,14 +821,14 @@ h1, h2, h3, h4 {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .z-svc-card:hover {
-  border-color: #c5d7ee;
-  box-shadow: 0 8px 24px rgba(5, 108, 184, 0.06);
+  border-color: #bcc2e3;
+  box-shadow: 0 8px 24px rgba(27, 35, 94, 0.08);
 }
 .z-svc-icon {
   width: 38px;
   height: 38px;
   border-radius: 6px;
-  background: #f3f7fd;
+  background: #f2f3fa;
   display: grid;
   place-items: center;
   margin-bottom: 4px;
@@ -752,8 +898,8 @@ h1, h2, h3, h4 {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .z-proj-card:hover {
-  border-color: #c2d6ee;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+  border-color: #bcc2e3;
+  box-shadow: 0 12px 30px rgba(27, 35, 94, 0.08);
 }
 .z-proj-media {
   position: relative;
@@ -920,8 +1066,8 @@ h1, h2, h3, h4 {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(5, 108, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(5, 108, 184, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(27, 35, 94, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 35, 94, 0.06) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 .z-values-card {
@@ -963,7 +1109,7 @@ h1, h2, h3, h4 {
 .z-value-item:nth-child(1) svg { stroke: var(--accent); }
 .z-value-item:nth-child(2) svg { stroke: var(--blue); }
 .z-value-item:nth-child(3) svg { stroke: var(--green); }
-.z-value-item:nth-child(4) svg { stroke: #d49600; }
+.z-value-item:nth-child(4) svg { stroke: var(--gold); }
 .z-value-item h3 {
   font-size: 20px;
   font-weight: 500;
@@ -984,7 +1130,7 @@ h1, h2, h3, h4 {
   .z-values-card { margin-top: -72px; padding: 28px 22px; }
 }
 
-/* ── Section 8: Authoritative Cobalt-Blue Scale & 5-Step Process Band (#1D66D0) ── */
+/* ── Section 8: Brand Deep-Navy Scale & 5-Step Process Band (#1B235E) ── */
 .z-blue-band {
   background: var(--blue-band);
   color: #ffffff;
@@ -1088,7 +1234,7 @@ h1, h2, h3, h4 {
   font-size: 10.5px;
   font-weight: 600;
   color: var(--blue);
-  background: #eef5fc;
+  background: #edeff9;
   padding: 3px 7px;
   border-radius: 3px;
 }
@@ -1165,7 +1311,7 @@ h1, h2, h3, h4 {
 .z-labs-field textarea:focus {
   outline: none;
   border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(5, 108, 184, 0.1);
+  box-shadow: 0 0 0 3px rgba(27, 35, 94, 0.12);
 }
 .z-labs-checks { display: flex; flex-wrap: wrap; gap: 8px; }
 .z-check-chip {
@@ -1179,7 +1325,7 @@ h1, h2, h3, h4 {
 }
 .z-check-chip.on {
   border-color: var(--blue);
-  background: #eef5fc;
+  background: #edeff9;
   color: var(--blue);
   font-weight: 500;
 }
@@ -1448,10 +1594,10 @@ h1, h2, h3, h4 {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(5, 108, 184, 0.34);
+  box-shadow: 0 10px 28px rgba(27, 35, 94, 0.34);
   transition: background 0.18s;
 }
-.vertex-ai-fab:hover { background: #04599a; }
+.vertex-ai-fab:hover { background: #131947; }
 .vai-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; }
 
 .vai-backdrop {
@@ -1625,5 +1771,67 @@ h1, h2, h3, h4 {
   .z-sk,
   .z-proj-media {
     animation: none;
+  }
+}
+
+/* ── Progressive Repeating Scroll Reveal Animations ── */
+html.z-sr-ready [data-sr] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.18s ease 0ms,
+    transform 0.18s ease 0ms;
+  will-change: opacity, transform;
+}
+html.z-sr-ready [data-sr][data-sr-from="top"] {
+  transform: translate3d(0, -24px, 0);
+}
+html.z-sr-ready [data-sr="left"] {
+  transform: translate3d(-26px, 0, 0);
+}
+html.z-sr-ready [data-sr="right"] {
+  transform: translate3d(26px, 0, 0);
+}
+html.z-sr-ready [data-sr="scale"] {
+  transform: translate3d(0, 18px, 0) scale(0.975);
+}
+html.z-sr-ready [data-sr="scale"][data-sr-from="top"] {
+  transform: translate3d(0, -18px, 0) scale(0.975);
+}
+html.z-sr-ready [data-sr="step"] {
+  transform: translate3d(0, 30px, 0);
+}
+html.z-sr-ready [data-sr="step"][data-sr-from="top"] {
+  transform: translate3d(0, -30px, 0);
+}
+html.z-sr-ready [data-sr][data-sr-in="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-d, 0ms),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-d, 0ms);
+}
+html.z-sr-ready [data-sr="step"][data-sr-in="true"] {
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-d, 0ms),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-d, 0ms);
+}
+html.z-sr-ready [data-sr][data-sr-done="true"] {
+  will-change: auto;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.z-sr-ready [data-sr] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .z-scroll-progress {
+    display: none;
   }
 }

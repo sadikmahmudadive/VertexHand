@@ -5,6 +5,7 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import DualSpotlight from "@/components/DualSpotlight";
 import SuiteBanner from "@/components/SuiteBanner";
+import Customers from "@/components/Customers";
 import Stack from "@/components/Stack";
 import Services from "@/components/Services";
 import Projects from "@/components/Projects";
@@ -15,16 +16,19 @@ import Faq from "@/components/Faq";
 import Finale from "@/components/Finale";
 import Footer from "@/components/Footer";
 import VertexAiModal from "@/components/VertexAiModal";
+import ScrollReveal from "@/components/ScrollReveal";
 import { subscribeSiteContent } from "@/lib/contentStore";
 import { mergeSiteContent } from "@/lib/defaultContent";
 
 export default function SiteShell({ initialContent }) {
   const [content, setContent] = useState(() => mergeSiteContent(initialContent));
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const unsub = subscribeSiteContent((next) => {
       setContent(mergeSiteContent(next));
+      setVersion((v) => v + 1);
     });
     return () => unsub?.();
   }, []);
@@ -63,8 +67,11 @@ export default function SiteShell({ initialContent }) {
         {/* 2. Dual Tinted Cloud & AI Spotlight Cards */}
         <DualSpotlight />
 
-        {/* 3. Signature Warm Golden-Yellow All-in-One Suite Band */}
+        {/* 3. Signature Brand Amber-Gold All-in-One Suite Band */}
         <SuiteBanner />
+
+        {/* 3.5. Our Customers Trust Band */}
+        <Customers onSelectProject={(id) => setSelectedProjectId(id)} />
 
         {/* 4. White Horizontal Engineering Stack & Trust Strip */}
         <Stack data={content.stack} />
@@ -97,6 +104,7 @@ export default function SiteShell({ initialContent }) {
 
       <Footer data={content.footer} meta={content.meta} />
       <VertexAiModal />
+      <ScrollReveal version={version} />
     </>
   );
 }
