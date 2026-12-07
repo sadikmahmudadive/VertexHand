@@ -73,8 +73,6 @@ export default function Footer({
             <a href="#projects">Products</a>
             <span>·</span>
             <a href="#labs">Labs</a>
-            <span>·</span>
-            <a href="/admin">Admin Portal</a>
           </div>
         </div>
       </div>

@@ -51,9 +51,6 @@ export default function Nav({ data = DEFAULT_CONTENT.nav, meta = DEFAULT_CONTENT
           </div>
 
           <div className="z-nav-right">
-            <a className="z-nav-signin" href="/admin">
-              Admin
-            </a>
             {data?.primaryCta?.label && (
               <a
                 className={`z-btn sm ${scrolledPastHero ? "red" : "red-outline"}`}
@@ -96,9 +93,6 @@ export default function Nav({ data = DEFAULT_CONTENT.nav, meta = DEFAULT_CONTENT
             {secondaryCta.label}
           </a>
         )}
-        <a href="/admin" onClick={() => setDrawerOpen(false)}>
-          Admin Portal
-        </a>
       </nav>
     </>
   );

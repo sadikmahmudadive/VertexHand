@@ -21,7 +21,6 @@ export default function HomeSkeleton() {
           </div>
 
           <div className="z-nav-right">
-            <span className="z-sk z-nav-signin" style={{ width: 44, height: 14 }} />
             <span className="z-sk red" style={{ width: 132, height: 34, borderRadius: 3 }} />
           </div>
         </div>
