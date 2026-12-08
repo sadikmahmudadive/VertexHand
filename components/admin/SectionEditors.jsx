@@ -193,7 +193,7 @@ export function OverviewEditor({
           </div>
         </div>
 
-        <div className="adm-route-visual">
+        <div className={`adm-route-visual${saving ? " is-saving" : dirty ? " is-dirty" : " is-live"}`}>
           <button
             type="button"
             className="adm-route-jump"
@@ -203,24 +203,201 @@ export function OverviewEditor({
           >
             ↗
           </button>
-          <svg viewBox="0 0 360 132" width="100%" height="132" aria-hidden="true">
-            <ellipse cx="95" cy="72" rx="68" ry="48" fill="#f1efe9" />
-            <ellipse cx="102" cy="72" rx="34" ry="26" fill="#f3cfa2" opacity="0.82" />
-            <ellipse cx="268" cy="70" rx="80" ry="52" fill="#f1efe9" />
-            <ellipse cx="264" cy="78" rx="30" ry="24" fill="#f3cfa2" opacity="0.82" />
-            <circle cx="294" cy="36" r="14" fill="#c7f0d8" />
-            <circle cx="294" cy="36" r="5" fill="#189852" />
+
+          <svg
+            className="adm-sync-svg"
+            viewBox="0 0 400 156"
+            width="100%"
+            height="156"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="admArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#15192b" />
+                <stop offset="50%" stopColor="#f28c18" />
+                <stop offset="100%" stopColor="#16a34a" />
+              </linearGradient>
+              <radialGradient id="admWarmHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+              </radialGradient>
+              <filter id="admNodeShadow" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="5" stdDeviation="5" floodColor="#15192b" floodOpacity="0.12" />
+              </filter>
+              <path id="admPathMain" d="M 74 84 Q 134 32 198 48 T 318 84" />
+              <path id="admPathReturn" d="M 318 92 Q 198 134 74 92" />
+            </defs>
+
+            {/* Soft breathing warm terrain blobs */}
+            <g className="adm-blob-a">
+              <ellipse cx="78" cy="86" rx="58" ry="42" fill="#f3efe7" />
+              <ellipse cx="78" cy="86" rx="31" ry="24" fill="#f6d5a9" opacity="0.72" />
+            </g>
+            <g className="adm-blob-b">
+              <ellipse cx="316" cy="84" rx="68" ry="48" fill="#f3efe7" />
+              <ellipse cx="316" cy="84" rx="34" ry="26" fill="url(#admWarmHalo)" />
+            </g>
+            <ellipse cx="198" cy="52" rx="46" ry="28" fill="#faf6ee" opacity="0.9" />
+
+            {/* Subtle background grid dots */}
+            <g fill="#15192b" opacity="0.08">
+              <circle cx="144" cy="96" r="1.4" />
+              <circle cx="164" cy="96" r="1.4" />
+              <circle cx="184" cy="96" r="1.4" />
+              <circle cx="204" cy="96" r="1.4" />
+              <circle cx="224" cy="96" r="1.4" />
+              <circle cx="244" cy="96" r="1.4" />
+            </g>
+
+            {/* Animated flowing dashed pipeline arcs */}
             <path
-              d="M 108 68 Q 186 30 264 76"
+              d="M 74 84 Q 134 32 198 48 T 318 84"
               fill="none"
-              stroke="#6c7284"
-              strokeWidth="1.6"
-              strokeDasharray="4 6"
+              stroke="url(#admArcGrad)"
+              strokeWidth="2.1"
+              strokeDasharray="5 6"
+              strokeLinecap="round"
+              className="adm-dash-flow"
             />
-            <circle cx="108" cy="68" r="5.5" fill="#15192b" />
-            <circle cx="264" cy="76" r="6.5" fill="#f28c18" stroke="#15192b" strokeWidth="2.2" />
+            <path
+              d="M 318 92 Q 198 134 74 92"
+              fill="none"
+              stroke="#9ca3af"
+              strokeWidth="1.25"
+              strokeDasharray="3 6"
+              opacity="0.55"
+              className="adm-dash-flow reverse"
+            />
+
+            {/* Gliding live data packets */}
+            <circle r="4.2" fill="#f28c18">
+              <animateMotion
+                dur={saving ? "1.1s" : dirty ? "2.1s" : "3.1s"}
+                repeatCount="indefinite"
+                rotate="auto"
+              >
+                <mpath href="#admPathMain" />
+              </animateMotion>
+            </circle>
+            <circle r="2.8" fill="#15192b" opacity="0.75">
+              <animateMotion
+                dur={saving ? "1.1s" : dirty ? "2.1s" : "3.1s"}
+                begin="1.05s"
+                repeatCount="indefinite"
+              >
+                <mpath href="#admPathMain" />
+              </animateMotion>
+            </circle>
+            <circle r="2.5" fill="#16a34a" opacity="0.75">
+              <animateMotion
+                dur={saving ? "1.8s" : "4.4s"}
+                repeatCount="indefinite"
+              >
+                <mpath href="#admPathReturn" />
+              </animateMotion>
+            </circle>
+
+            {/* Node 1: CMS Studio (Left) */}
+            <g transform="translate(74, 84)" filter="url(#admNodeShadow)">
+              {(dirty || saving) && (
+                <circle r="20" fill="none" stroke="#f28c18" strokeWidth="1.6" className="adm-sonar" />
+              )}
+              <rect x="-18" y="-18" width="36" height="36" rx="11" fill="#15192b" />
+              <rect x="-8" y="-6" width="16" height="2.4" rx="1.2" fill="#ffffff" />
+              <rect x="-8" y="-0.8" width="11" height="2.4" rx="1.2" fill="#ffb300" />
+              <rect x="-8" y="4.4" width="14" height="2.4" rx="1.2" fill="#ffffff" opacity="0.72" />
+              <text
+                x="0"
+                y="31"
+                textAnchor="middle"
+                fontSize="9.5"
+                fontWeight="600"
+                fill="#6c7284"
+              >
+                CMS Draft
+              </text>
+            </g>
+
+            {/* Node 2: Floating Cloud & CDN Hub (Center-Top) */}
+            <g className="adm-float-hub">
+              <g transform="translate(198, 46)" filter="url(#admNodeShadow)">
+                <circle r="19" fill="#ffffff" stroke="rgba(21,25,43,0.1)" strokeWidth="1.2" />
+                <path
+                  d="M 5.5 3.5 H -5 A 4.2 4.2 0 0 1 -5.6 -4.8 A 5.6 5.6 0 0 1 5.2 -3.2 A 3.4 3.4 0 0 1 5.5 3.5 Z"
+                  fill="none"
+                  stroke="#15192b"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Live Cloud Status Beacon */}
+                <circle
+                  cx="13"
+                  cy="-12"
+                  r="5.5"
+                  fill={cloudinaryStatus?.configured && isFirebaseConfigured ? "#dcfce7" : "#fef3c7"}
+                />
+                <circle
+                  cx="13"
+                  cy="-12"
+                  r="2.8"
+                  fill={cloudinaryStatus?.configured && isFirebaseConfigured ? "#16a34a" : "#d97706"}
+                  className="adm-beacon"
+                />
+                <text
+                  x="0"
+                  y="30"
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="600"
+                  fill="#6c7284"
+                >
+                  Cloud Edge
+                </text>
+              </g>
+            </g>
+
+            {/* Node 3: Live Website (Right) */}
+            <g transform="translate(318, 84)" filter="url(#admNodeShadow)">
+              <circle r="20" fill="none" stroke="#f28c18" strokeWidth="1.6" className="adm-sonar" />
+              <circle
+                r="20"
+                fill="none"
+                stroke="#16a34a"
+                strokeWidth="1.2"
+                className="adm-sonar delay"
+              />
+              {saving && (
+                <circle
+                  r="24"
+                  fill="none"
+                  stroke="#15192b"
+                  strokeWidth="1.8"
+                  strokeDasharray="10 8"
+                  className="adm-spin-ring"
+                />
+              )}
+              <circle r="18" fill="#f28c18" stroke="#15192b" strokeWidth="2" />
+              <circle r="7.5" fill="none" stroke="#ffffff" strokeWidth="1.6" />
+              <ellipse rx="3.4" ry="7.5" fill="none" stroke="#ffffff" strokeWidth="1.4" />
+              <line x1="-7.5" y1="0" x2="7.5" y2="0" stroke="#ffffff" strokeWidth="1.4" />
+              <text
+                x="0"
+                y="31"
+                textAnchor="middle"
+                fontSize="9.5"
+                fontWeight="600"
+                fill="#15192b"
+              >
+                Live Site
+              </text>
+            </g>
           </svg>
-          <span className="adm-route-pill">{dirty ? "Draft Ready" : "Live Synced"}</span>
+
+          <span className="adm-route-pill">
+            <i className="adm-pill-pulse" aria-hidden="true" />
+            {saving ? "Syncing..." : dirty ? "Draft Ready" : "Live Synced"}
+          </span>
           <span className="adm-route-tag">{visibleSections} bands</span>
         </div>
       </div>

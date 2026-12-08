@@ -834,15 +834,86 @@
 
 .adm-route-visual {
   position: relative;
-  min-height: 128px;
+  min-height: 156px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.adm-sync-svg {
+  display: block;
+  overflow: visible;
+}
+
+@keyframes adm-dash-flow {
+  to { stroke-dashoffset: -44; }
+}
+@keyframes adm-dash-flow-rev {
+  to { stroke-dashoffset: 36; }
+}
+@keyframes adm-float-y {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4.5px); }
+}
+@keyframes adm-blob-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+@keyframes adm-sonar-ring {
+  0% { transform: scale(0.92); opacity: 0.72; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+@keyframes adm-spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes adm-beacon-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.adm-dash-flow {
+  animation: adm-dash-flow 2.4s linear infinite;
+}
+.adm-dash-flow.reverse {
+  animation: adm-dash-flow-rev 3.4s linear infinite;
+}
+.adm-route-visual.is-saving .adm-dash-flow {
+  animation-duration: 0.75s;
+}
+.adm-float-hub {
+  animation: adm-float-y 3.6s ease-in-out infinite;
+}
+.adm-blob-a {
+  transform-origin: 78px 86px;
+  animation: adm-blob-breathe 6.5s ease-in-out infinite;
+}
+.adm-blob-b {
+  transform-origin: 316px 84px;
+  animation: adm-blob-breathe 7.2s ease-in-out infinite 1.2s;
+}
+.adm-sonar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: adm-sonar-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.adm-sonar.delay {
+  animation-delay: 1.3s;
+}
+.adm-spin-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: adm-spin-slow 2.2s linear infinite;
+}
+.adm-beacon {
+  animation: adm-beacon-blink 2s ease-in-out infinite;
+}
+
 .adm-route-pill {
   position: absolute;
-  bottom: 8px;
-  right: 68px;
+  bottom: 4px;
+  right: 76px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
   background: linear-gradient(145deg, #f79d22 0%, #ee8210 100%);
@@ -850,6 +921,26 @@
   font-size: 11.5px;
   font-weight: 600;
   box-shadow: 0 6px 14px rgba(242, 140, 24, 0.3);
+}
+.adm-pill-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #15192b;
+  animation: adm-beacon-blink 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-dash-flow,
+  .adm-float-hub,
+  .adm-blob-a,
+  .adm-blob-b,
+  .adm-sonar,
+  .adm-spin-ring,
+  .adm-beacon,
+  .adm-pill-pulse {
+    animation: none;
+  }
 }
 .adm-route-tag {
   position: absolute;
